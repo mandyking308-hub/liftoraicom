@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { handleKindnesssUnifiedEnquiry } from "../_shared/kindnesssUnifiedReceiver.ts";
+import { KINDNESSS_BUSINESS_ID } from "../_shared/kindnesssEnquiryHandoff.ts";
 import { createUnifiedInboundStore } from "../_shared/unifiedInboundStore.ts";
 
 const json = (body: unknown, status: number) => new Response(JSON.stringify(body), {
@@ -14,7 +15,8 @@ Deno.serve(async (req) => {
 
   // Both gates are deliberately opt-in. Missing schema/secrets fail closed with no send.
   const enabledFlag = Deno.env.get("KINDNESSS_HANDOFF_RECEIVER_ENABLED");
-  const fanInEnabledFlag = Deno.env.get("UNIFIED_INBOUND_FANIN_ENABLED");
+  // Kindnesss-only switch so turning this on never activates Smartlead fan-in.
+  const fanInEnabledFlag = enabledFlag;
   if (enabledFlag !== "true" || fanInEnabledFlag !== "true") {
     return json({ ok: false, reason: "receiver_disabled" }, 503);
   }
@@ -32,8 +34,31 @@ Deno.serve(async (req) => {
   }, {
     enabledFlag,
     fanInEnabledFlag,
-    secret: Deno.env.get("KINDNESSS_HANDOFF_SIGNING_SECRET"),
+    secret: Deno.env.get("LIFTOR_WEBHOOK_SECRET"),
     store: createUnifiedInboundStore(admin),
   });
+  if (result.status >= 200 && result.status < 300) {
+    // Signature and schema already verified above; store the enquirer's details founder-only.
+    try {
+      const e = JSON.parse(rawBody);
+      const { error } = await admin.from("kindnesss_commercial_enquiries").upsert({
+        business_id: KINDNESSS_BUSINESS_ID,
+        enquiry_id: e.enquiry_id,
+        event_id: e.event_id,
+        contact_name: e.contact_name ?? null,
+        contact_email: String(e.contact_email).trim().toLowerCase(),
+        organisation_name: e.organisation_name ?? null,
+        role_title: e.role_title ?? null,
+        country: e.country ?? null,
+        enquiry_type: e.enquiry_type ?? null,
+        consent_contact: e.consent_contact === true,
+        occurred_at: e.occurred_at,
+      }, { onConflict: "event_id", ignoreDuplicates: true });
+      // Fail visibly so Kindnesss retries; the receipt claim keeps it idempotent.
+      if (error) return json({ ok: false, reason: "enquiry_store_failed" }, 503);
+    } catch {
+      return json({ ok: false, reason: "enquiry_store_failed" }, 503);
+    }
+  }
   return json(result.body, result.status);
 });
