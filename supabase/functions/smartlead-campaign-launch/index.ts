@@ -3,6 +3,12 @@ import { evaluateOutboundSendability } from "../_shared/outboundSendability.ts";
 import { selectSlotMailboxes } from "../_shared/mailboxSelection.ts";
 import { backoffMs, isRetryable, normEmail } from "../_shared/smartleadCampaignSync.ts";
 
+async function reservedEnquiryMailbox(admin: any): Promise<string> {
+  const { data, error } = await admin.from("website_enquiry_settings").select("reply_mailbox_email").eq("id", 1).maybeSingle();
+  if (error || !data?.reply_mailbox_email) throw new Error("enquiry_mailbox_setting_unavailable");
+  return data.reply_mailbox_email;
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -270,7 +276,9 @@ Deno.serve(async (req) => {
       await run("assign_mailboxes", async () => {
         const { data: boxes } = await admin.from("gsm_mailboxes")
           .select("id, smartlead_email_account_id, warmup_status, readiness_state, health_score, last_provider_check_at, quarantined_reason")
-          .eq("estate_classification", "gsm").eq("active", true).eq("retired", false).limit(1000);
+          .eq("estate_classification", "gsm").eq("active", true).eq("retired", false)
+          // The website-enquiries mailbox is reserved for answering enquiries, never campaigns.
+          .neq("email", await reservedEnquiryMailbox(admin)).limit(1000);
         const sel = selectSlotMailboxes((boxes ?? []) as never, [] as never, "00000000-0000-0000-0000-000000000000", new Date(), new Date(Date.now() + 86400000));
         picked = sel.length;
         const ids = sel.slice(0, 1).map((b) => Number(b.smartlead_email_account_id)).filter((x) => Number.isFinite(x));
@@ -339,7 +347,9 @@ Deno.serve(async (req) => {
         const slotEnd = new Date(slotStart.getTime() + Math.max(emails.length, 1) * 7 * 86400000);
         const { data: boxes } = await admin.from("gsm_mailboxes")
           .select("id, smartlead_email_account_id, warmup_status, readiness_state, health_score, last_provider_check_at, quarantined_reason")
-          .eq("estate_classification", "gsm").eq("active", true).eq("retired", false).limit(1000);
+          .eq("estate_classification", "gsm").eq("active", true).eq("retired", false)
+          // The website-enquiries mailbox is reserved for answering enquiries, never campaigns.
+          .neq("email", await reservedEnquiryMailbox(admin)).limit(1000);
         const { data: bookings } = await admin.from("portfolio_send_bookings")
           .select("mailbox_id, business_id, starts_at, ends_at")
           .lt("starts_at", slotEnd.toISOString()).gt("ends_at", slotStart.toISOString()).limit(10000);

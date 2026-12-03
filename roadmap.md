@@ -182,4 +182,6 @@
 - [ ] Live reply-send test: founder replies from test Gmail, draft, approve, Send, verify thread + CRM; then enable smartlead_reply_send_gate (waiting on founder reply)
 
 ## Kindnesss website enquiries
-- [ ] Website enquiries on Email outreach: one warmed GSM mailbox, AI draft → approve → send, saved to CRM — waiting on mailbox choice
+- [x] Website enquiries section on Email outreach, joingsm.com mailbox chosen, CRM linking, mailbox excluded from new campaigns
+- [ ] Detach joingsm.com mailbox from live Kindnesss campaign in Smartlead — waiting on founder approval (provider change)
+- [ ] AI draft + approve + send for enquiries from joingsm.com (via a dedicated Smartlead enquiries campaign) — waiting on founder approval; send switch off until a Gmail test passes

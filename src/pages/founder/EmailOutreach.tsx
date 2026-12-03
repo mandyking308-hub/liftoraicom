@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { Building2, ChevronDown, Mail, MessageSquare, Plus, RefreshCw, Send, Server, Users, ChevronLeft, ChevronRight, Megaphone, Repeat, AlertTriangle } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { scheduleBetween, nextEmail, EMAILS_PER_ROUND, dailyEmailCapacity, newPeoplePerDay, MAILBOX_DAILY_LIMIT, isEmailOutreachCampaignVisible } from "@/lib/campaignSchedule";
+import WebsiteEnquiriesPanel from "@/components/founder/enquiries/WebsiteEnquiriesPanel";
 import CRMEmailConversations from "@/components/founder/crm/CRMEmailConversations";
 import { threadKey } from "../../../supabase/functions/_shared/crmReplyDrafting";
 
@@ -308,6 +309,8 @@ export default function EmailOutreach() {
             )}
           </CardContent>
         </Card>
+
+        {d && <WebsiteEnquiriesPanel businessNames={Object.fromEntries(d.biz.map((b) => [b.id, b.name]))} />}
       </div>
 
       <DetailSheet c={detail} onClose={() => setDetail(null)} onApprove={approve} onLaunch={launch} launching={launching} onAddPeople={(c) => setAddPeople(c)} />

@@ -36636,6 +36636,7 @@ export type Database = {
           campaign_eligible: boolean
           consent_contact: boolean
           contact_email: string
+          contact_id: string | null
           contact_name: string | null
           country: string | null
           enquiry_id: string
@@ -36653,6 +36654,7 @@ export type Database = {
           campaign_eligible?: boolean
           consent_contact: boolean
           contact_email: string
+          contact_id?: string | null
           contact_name?: string | null
           country?: string | null
           enquiry_id: string
@@ -36669,6 +36671,7 @@ export type Database = {
           campaign_eligible?: boolean
           consent_contact?: boolean
           contact_email?: string
+          contact_id?: string | null
           contact_name?: string | null
           country?: string | null
           enquiry_id?: string
@@ -73987,6 +73990,28 @@ export type Database = {
         }
         Relationships: []
       }
+      website_enquiry_settings: {
+        Row: {
+          id: number
+          reply_mailbox_email: string
+          sending_enabled: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: number
+          reply_mailbox_email: string
+          sending_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          reply_mailbox_email?: string
+          sending_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       website_funnel_audit: {
         Row: {
           action: string
@@ -77340,6 +77365,10 @@ export type Database = {
       crm_import_contacts: {
         Args: { p_rows: Json; p_source?: string; p_type: string }
         Returns: Json
+      }
+      crm_link_website_enquiries: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       crm_match_interaction_preview: {
         Args: {
