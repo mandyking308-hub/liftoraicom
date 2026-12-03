@@ -183,5 +183,5 @@
 
 ## Kindnesss website enquiries
 - [x] Website enquiries section on Email outreach, joingsm.com mailbox chosen, CRM linking, mailbox excluded from new campaigns
-- [ ] Detach joingsm.com mailbox from live Kindnesss campaign in Smartlead — waiting on founder approval (provider change)
+- [x] joingsm.com removed from live Kindnesss campaign 4664652 (179 mailboxes remain, campaign still ACTIVE)
 - [ ] AI draft + approve + send for enquiries from joingsm.com (via a dedicated Smartlead enquiries campaign) — waiting on founder approval; send switch off until a Gmail test passes
