@@ -180,3 +180,6 @@
 - [ ] Signup legal acceptance IP capture (founder to confirm)
 
 - [ ] Live reply-send test: founder replies from test Gmail, draft, approve, Send, verify thread + CRM; then enable smartlead_reply_send_gate (waiting on founder reply)
+
+## Kindnesss website enquiries
+- [ ] Decide how founder answers website enquiries (dedicated enquiries address vs reply from Liftor) — waiting on founder choice
