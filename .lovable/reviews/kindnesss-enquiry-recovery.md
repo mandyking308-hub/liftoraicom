@@ -1,0 +1,11 @@
+# Kindnesss enquiry recovery request
+
+Paste this request into the Kindnesss project chat. This Liftor chat can inspect Kindnesss code, but cannot change its settings or read its private enquiry records.
+
+> Repair Kindnesss → Liftor commercial-enquiry delivery only; do not send customer emails, change campaigns, activate payment actions, or import child/family/privacy records into CRM. Liftor's signed receiver is active and rejects unsigned input. At 06:00 UTC on 4 December 2026, the authenticated outbox request returned HTTP 503; the summary feed reported six open enquiries and an oldest date of 20 August 2026. Source code returns 503 after worker authentication when `resolveLiftorConfig` fails. Securely check `LIFTOR_OUTBOUND_ENABLED`, the existing `LIFTOR_WEBHOOK_URL`, and `LIFTOR_WEBHOOK_SECRET`; do not print secret values or derived values. Preserve the dedicated `LIFTOR_WORKER_TOKEN` and existing signed protocol. Use the existing founder-only receiver test to prove signed delivery before enabling delivery of real enquiries. Review all six records, identify test/historical/non-consenting records, and recover eligible missing outbox entries idempotently using their original enquiry IDs and timestamps, without resetting successful deliveries or blanket-retrying permanently rejected records. Run the worker and confirm records read back in Liftor. The current sender always sets `message:null`; original messages remain in Kindnesss, so export the six enquiries as a CSV (original ID, created time, status, contact details, consent and message) for founder review, without private child/family records. Report whether new contact-form submissions persist and reach the founder, and any remaining delivery failures. No customer reply sending is authorised by this repair.
+
+## Verified limits
+- Six is a source-reported **open** count, not a proven count of genuine new sales enquiries or campaign conversions.
+- Liftor currently has zero stored commercial enquiries and zero durable inbound receipts from this source.
+- Liftor cannot recover a private source record by its aggregate count alone.
+- Replying to a website enquiry requires its own approved conversation/sending path; a reserved mailbox does not create that path.

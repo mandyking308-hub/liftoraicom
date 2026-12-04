@@ -1,10 +1,11 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Globe } from "lucide-react";
+import { Globe, RefreshCw } from "lucide-react";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 type Enquiry = {
@@ -18,15 +19,37 @@ export default function WebsiteEnquiriesPanel({ businessNames }: { businessNames
   const q = useQuery({
     queryKey: ["website-enquiries"],
     queryFn: async () => {
-      const [{ data: rows, error }, { data: settings }] = await Promise.all([
+      const [{ data: rows, error }, { data: settings, error: settingsError }, { data: snapshot, error: snapshotError }] = await Promise.all([
         (supabase as any).from("kindnesss_commercial_enquiries")
           .select("id,business_id,contact_id,contact_name,contact_email,organisation_name,role_title,country,enquiry_type,occurred_at")
           .order("occurred_at", { ascending: false }).limit(200),
         (supabase as any).from("website_enquiry_settings").select("reply_mailbox_email,sending_enabled").eq("id", 1).maybeSingle(),
+        supabase.from("kindnesss_summary_snapshots").select("summary,status,error_code,outbox_status,fetched_at")
+          .eq("business_id", "640de582-a112-4d16-a221-03c27f00c6ec").order("fetched_at", { ascending: false }).limit(1).maybeSingle(),
       ]);
       if (error) throw error;
-      return { rows: (rows ?? []) as Enquiry[], settings };
+      if (settingsError) throw settingsError;
+      if (snapshotError) throw snapshotError;
+      return { rows: (rows ?? []) as Enquiry[], settings, snapshot };
     },
+  });
+
+  const sync = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.functions.invoke("kindnesss-scheduled-pull", { body: {} });
+      if (error) {
+        if (error instanceof FunctionsHttpError) {
+          const response = await error.context.json().catch(() => null);
+          if (response?.error === "kindnesss_handoff_not_configured") {
+            throw new Error("Kindnesss has not enabled or completed its enquiry transfer settings. Enquiries remain on Kindnesss.");
+          }
+          if (response?.error === "outbox_delivery_incomplete") throw new Error("Some enquiries could not be transferred. They need review on Kindnesss.");
+        }
+        throw new Error("Enquiry transfer failed. No recovery has been confirmed.");
+      }
+      if (!data?.ok) throw new Error("Enquiry transfer has not been confirmed.");
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["website-enquiries"] }),
   });
 
   const unlinked = q.data?.rows.some((r) => !r.contact_id);
@@ -38,27 +61,45 @@ export default function WebsiteEnquiriesPanel({ businessNames }: { businessNames
   }, [unlinked, qc]);
 
   const counts = (q.data?.rows ?? []).reduce<Record<string, number>>((a, r) => { a[r.business_id] = (a[r.business_id] ?? 0) + 1; return a; }, {});
+  const snapshot = q.data?.snapshot;
+  const summary = snapshot?.summary as { open_enquiries?: unknown } | null | undefined;
+  const openCount = typeof summary?.open_enquiries === "number" && Number.isSafeInteger(summary.open_enquiries) && summary.open_enquiries >= 0
+    ? summary.open_enquiries : null;
+  const transferFailed = !!snapshot && (snapshot.status === "failed" || snapshot.outbox_status === null || snapshot.outbox_status < 200 || snapshot.outbox_status >= 300);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg"><Globe className="h-5 w-5 text-primary" />Website enquiries</CardTitle>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <CardTitle className="flex items-center gap-2 text-lg"><Globe className="h-5 w-5 text-primary" />Website enquiries</CardTitle>
+          <Button variant="outline" size="sm" disabled={sync.isPending} onClick={() => sync.mutate()}>
+            <RefreshCw className={`mr-2 h-4 w-4 ${sync.isPending ? "motion-safe:animate-spin" : ""}`} />
+            {sync.isPending ? "Checking…" : "Check enquiries"}
+          </Button>
+        </div>
         {q.data?.settings && (
           <p className="text-sm text-muted-foreground">
-            Answered from <span className="font-medium text-foreground">{q.data.settings.reply_mailbox_email}</span>
-            {" · "}{q.data.settings.sending_enabled ? <span className="text-emerald-700">Sending on</span> : <span className="text-amber-700">Sending off</span>}
+            Reserved reply mailbox: <span className="font-medium text-foreground break-all">{q.data.settings.reply_mailbox_email}</span>
+            {" · "}{q.data.settings.sending_enabled ? <span className="text-primary">Sending on</span> : <span>Sending off</span>}
           </p>
         )}
       </CardHeader>
       <CardContent className="space-y-3">
+        {snapshot && <div className="space-y-1 text-sm">
+          {openCount !== null && <p><span className="font-semibold">Kindnesss: {openCount} open enquiries</span>{" · "}{counts["640de582-a112-4d16-a221-03c27f00c6ec"] ?? 0} received in Liftor</p>}
+          <p className="text-xs text-muted-foreground">Last checked: {new Date(snapshot.fetched_at).toLocaleString("en-GB")}</p>
+          {transferFailed && <p role="alert" className="text-destructive">Enquiry transfer is failing. The website count does not mean the enquiries have arrived here.</p>}
+        </div>}
+        {sync.isError && <p role="alert" className="text-sm text-destructive">{sync.error.message}</p>}
+        {sync.isSuccess && <p role="status" className="text-sm text-muted-foreground">Transfer check completed; received enquiries are listed below.</p>}
         {q.isLoading ? "Loading…" : q.isError ? <p className="text-sm text-destructive">Couldn't load website enquiries.</p> : (
           <>
             {Object.keys(counts).length > 0 && (
               <div className="flex flex-wrap gap-2">{Object.entries(counts).map(([b, n]) => (
                 <Badge key={b} variant="secondary">{businessNames[b] ?? "Business"}: {n}</Badge>))}</div>
             )}
-            {q.data!.rows.length === 0 ? <p className="text-sm text-muted-foreground">No website enquiries yet.</p> : (
-              <ul className="divide-y divide-border text-sm">{q.data!.rows.map((r) => (
+            {(q.data?.rows ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No website enquiries received in Liftor.</p> : (
+              <ul className="divide-y divide-border text-sm">{(q.data?.rows ?? []).map((r) => (
                 <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
                   <div className="min-w-0 flex-1 basis-60 break-words">
                     {r.contact_id ? (

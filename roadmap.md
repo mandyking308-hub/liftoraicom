@@ -1,5 +1,11 @@
 # Roadmap
 
+## Website enquiry bridge recovery — 4 Dec 2026
+- [x] Diagnosed live source refusal: authenticated outbox HTTP 503 with enabled=false; Liftor receiver active and rejects unsigned requests. Kindnesss configuration must be fixed in that project's chat, not this read-only snapshot.
+- [x] Added founder-authenticated Check enquiries using the existing 12-hour pull; failed outbox delivery no longer reports success just because the aggregate feed works. Dashboard distinguishes six source-open enquiries from zero received, with reserved mailbox and failure details; verified real founder check on desktop/mobile, 18 focused tests passed, build OK.
+- [ ] Recover and inspect the six source-reported enquiries — blocked by Kindnesss handoff configuration and private source records; repair request supplied and CSV export requested. Source always sends message:null, so original messages cannot currently be read in Liftor. Signed real-delivery persistence remains unverified.
+- [x] No replies sent, no sending gates activated, no campaigns changed; existing website reply path still needs a separately verified approval-and-send integration before replies can send.
+
 ## Founder-approved audience and suppression cleanup — 4 Dec 2026
 - [x] Permanently labelled and suppressed all ten confirmed bounced recipients and three recorded removal requests; retained evidence so reimports cannot re-enable them. Verified ten hard-bounce/suppressed records, three unsubscribe timestamps and thirteen audit entries.
 - [x] Added the seven remaining source contacts through the authenticated founder campaign-add flow; all 6,553 distinct email addresses from all five Apollo files confirmed present. Four uncertain addresses have exact business/campaign-scoped founder risk approvals; original verification evidence unchanged.
