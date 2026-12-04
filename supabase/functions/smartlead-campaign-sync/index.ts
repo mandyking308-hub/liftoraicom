@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders as sdkCorsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { oldestConversationFirst } from "../_shared/crmReplyDrafting.ts";
 import {
-  assertMapping, backoffMs, dedupeKey, isRetryable, mapCampaignSnapshot, normEmail, sanitizeSenders, summarizeHistory, buildReplyPayload, deriveActivityEvents, suppressionFor, stripHtml,
+  assertMapping, backoffMs, dedupeKey, isRetryable, mapCampaignSnapshot, normEmail, sanitizeSenders, summarizeHistory, buildReplyPayload, deriveActivityEvents, suppressionFor, stripHtml, parseProviderBody,
   type HistoryMsg,
 } from "../_shared/smartleadCampaignSync.ts";
 
@@ -26,7 +26,10 @@ async function sl(path: string, key: string, init?: RequestInit): Promise<unknow
   const sep = path.includes("?") ? "&" : "?";
   for (let attempt = 1; attempt <= 3; attempt++) {
     const res = await fetch(`${BASE}${path}${sep}api_key=${encodeURIComponent(key)}`, init);
-    if (res.ok) return await res.json();
+    if (res.ok) {
+      // Some Smartlead writes (e.g. reply-email-thread) answer 200 with plain text, not JSON.
+      return parseProviderBody(await res.text());
+    }
     const body = (await res.text()).slice(0, 300);
     console.error(`smartlead ${path.split("?")[0]} -> ${res.status}`); // never log key or query
     if (!isRetryable(res.status) || attempt === 3) {

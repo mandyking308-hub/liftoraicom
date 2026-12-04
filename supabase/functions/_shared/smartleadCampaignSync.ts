@@ -185,3 +185,9 @@ export function classifyReply(m: { from?: unknown; subject?: unknown; email_body
     || /i am (currently )?out of (the )?office|i'm (currently )?out of (the )?office|on annual leave|limited access to (my )?email|i am away until|i will be away/.test(body)) return "auto_reply";
   return "reply";
 }
+
+/** Smartlead sometimes answers a successful write with plain text; a 200 must never read as a failure. */
+export function parseProviderBody(text: string): unknown {
+  if (!text) return {};
+  try { return JSON.parse(text); } catch { return { raw: text.slice(0, 300) }; }
+}

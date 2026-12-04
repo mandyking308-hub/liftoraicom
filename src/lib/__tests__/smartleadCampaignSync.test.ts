@@ -109,3 +109,13 @@ describe("reply sorting", () => {
     expect(_classify({ from: "head@school.org", subject: "Re: Kindness", email_body: "Yes, tell me more" })).toBe("reply");
   });
 });
+
+import { parseProviderBody } from "../../../supabase/functions/_shared/smartleadCampaignSync";
+describe("parseProviderBody", () => {
+  it("treats a plain-text 200 reply confirmation as a success body, not an error", () => {
+    expect(parseProviderBody("Email added to the queue")).toEqual({ raw: "Email added to the queue" });
+  });
+  it("still parses JSON answers", () => {
+    expect(parseProviderBody('{"ok":true}')).toEqual({ ok: true });
+  });
+});

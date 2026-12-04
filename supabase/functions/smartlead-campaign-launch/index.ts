@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { evaluateOutboundSendability } from "../_shared/outboundSendability.ts";
 import { selectSlotMailboxes } from "../_shared/mailboxSelection.ts";
-import { backoffMs, isRetryable, normEmail } from "../_shared/smartleadCampaignSync.ts";
+import { backoffMs, isRetryable, normEmail, parseProviderBody } from "../_shared/smartleadCampaignSync.ts";
 
 async function reservedEnquiryMailbox(admin: any): Promise<string> {
   const { data, error } = await admin.from("website_enquiry_settings").select("reply_mailbox_email").eq("id", 1).maybeSingle();
@@ -29,7 +29,10 @@ async function sl(path: string, key: string, init?: RequestInit): Promise<unknow
   const sep = path.includes("?") ? "&" : "?";
   for (let attempt = 1; attempt <= 3; attempt++) {
     const res = await fetch(`${BASE}${path}${sep}api_key=${encodeURIComponent(key)}`, init);
-    if (res.ok) return await res.json();
+    if (res.ok) {
+      // Some Smartlead writes answer 200 with plain text, not JSON; a success must not be reported as a failure.
+      return parseProviderBody(await res.text());
+    }
     const body = (await res.text()).slice(0, 300);
     console.error(`smartlead ${path.split("?")[0]} -> ${res.status}`); // never log key or query
     if (!isRetryable(res.status) || attempt === 3) {
