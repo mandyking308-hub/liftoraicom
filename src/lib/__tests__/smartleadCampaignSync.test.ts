@@ -60,8 +60,8 @@ describe("reply payload + tracking flags", () => {
       .toEqual({ lead_id: 4714610528, email_stats_id: "abc-123", email_body: "Thanks", reply_message_id: "<m@x>", reply_email_time: "2026-10-09T10:00:00.000Z" });
   });
   it("fails closed when reply id or time missing", () => {
-    expect(() => buildReplyPayload("1", "x", null, "2026-10-09T10:00:00Z")).toThrow();
-    expect(() => buildReplyPayload("1", "x", "m", null)).toThrow();
+    expect(() => buildReplyPayload("1", "x", null, "2026-10-09T10:00:00Z", "s")).toThrow();
+    expect(() => buildReplyPayload("1", "x", "m", null, "s")).toThrow();
     expect(() => buildReplyPayload("1", "  ", "m", "2026-10-09T10:00:00Z", "s")).toThrow();
     expect(() => buildReplyPayload("1", "x", "m", "2026-10-09T10:00:00Z", null)).toThrow();
   });
