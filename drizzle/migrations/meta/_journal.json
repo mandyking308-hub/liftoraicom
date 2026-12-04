@@ -477,6 +477,20 @@
       "when": 1796397380954,
       "tag": "0067_website_enquiry_conversations",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796400487577,
+      "tag": "0068_conversation_status_and_sales_pipeline",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796400580057,
+      "tag": "0069_sales_discount_ladder",
+      "breakpoints": true
     }
   ]
 }

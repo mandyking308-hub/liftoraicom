@@ -20,6 +20,8 @@ import { Building2, ChevronDown, Mail, MessageSquare, Plus, RefreshCw, Send, Ser
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { scheduleBetween, nextEmail, EMAILS_PER_ROUND, dailyEmailCapacity, newPeoplePerDay, MAILBOX_DAILY_LIMIT, isEmailOutreachCampaignVisible } from "@/lib/campaignSchedule";
 import WebsiteEnquiriesPanel from "@/components/founder/enquiries/WebsiteEnquiriesPanel";
+import { conversationStatus, byStatusPriority } from "@/lib/conversationStatus";
+import { StatusBadge, ConversationActions } from "@/components/founder/pipeline/ConversationControls";
 import CRMEmailConversations from "@/components/founder/crm/CRMEmailConversations";
 import { threadKey } from "../../../supabase/functions/_shared/crmReplyDrafting";
 
@@ -142,6 +144,17 @@ export default function EmailOutreach() {
       ? await supabase.from("contacts").select("id, name, first_name, last_name, email").in("id", contactIds)
       : { data: [] };
     const contactsById = new Map((replyContacts ?? []).map((c) => [c.id, c]));
+    const db = supabase as any;
+    const [replyDrafts, replyStates, openDeals] = leadIds.length ? await Promise.all([
+      db.from("smartlead_reply_drafts").select("business_id,provider_campaign_id,provider_lead_id,status,sent_at").in("business_id", ids).in("provider_lead_id", leadIds),
+      db.from("conversation_states").select("source_key,closed_at").eq("source_type", "campaign_reply").in("source_key", replyRows.map((r) => threadKey(r))),
+      db.from("sales_pipeline_deals").select("business_id,contact_id").in("stage", ["interested", "proposal_sent"]),
+    ]) : [{ data: [] }, { data: [] }, { data: [] }];
+    const closedKeys = new Set((replyStates.data ?? []).filter((x: any) => x.closed_at).map((x: any) => x.source_key));
+    const dealKeys = new Set((openDeals.data ?? []).map((x: any) => `${x.business_id}:${x.contact_id}`));
+    // Latest reply per thread decides the status.
+    const latestByThread = new Map<string, string>();
+    for (const r of replyRows) { const k = threadKey(r); if (!latestByThread.has(k) || latestByThread.get(k)! < r.occurred_at) latestByThread.set(k, r.occurred_at); }
     setD({
       biz: biz ?? [],
       plans: (plans.data ?? []).filter((p) => isEmailOutreachCampaignVisible(p.business_id, p.source_campaign_id)),
@@ -149,8 +162,13 @@ export default function EmailOutreach() {
       drafts: drafts.data ?? [], boxes: boxes.data ?? [],
       replies: replyRows.map((r) => {
         const contact = contactsById.get(r.liftor_contact_id ?? "");
-        return { ...r, crm_contact_id: contact?.id ?? null, contact_name: contact?.name || [contact?.first_name, contact?.last_name].filter(Boolean).join(" "), lead_email: contact?.email ?? emailByLead[threadKey(r)] ?? null };
-      }),
+        const k = threadKey(r);
+        const status = conversationStatus({
+          closed: closedKeys.has(k), lastInboundAt: latestByThread.get(k) ?? r.occurred_at,
+          outbound: (replyDrafts.data ?? []).filter((x: any) => threadKey(x) === k).map((x: any) => ({ status: x.status, at: x.sent_at })),
+        });
+        return { ...r, status, in_pipeline: !!r.liftor_contact_id && dealKeys.has(`${r.business_id}:${r.liftor_contact_id}`), crm_contact_id: contact?.id ?? null, contact_name: contact?.name || [contact?.first_name, contact?.last_name].filter(Boolean).join(" "), lead_email: contact?.email ?? emailByLead[threadKey(r)] ?? null };
+      }).sort((a: any, b: any) => byStatusPriority(a.status, b.status)),
       books: (books.data ?? []).filter((b) => isEmailOutreachCampaignVisible(b.business_id, b.campaign_label)),
       usage: (usage.data ?? []).filter((b) => isEmailOutreachCampaignVisible(b.business_id, b.campaign_label)),
       rel: Object.fromEntries(ids.map((id, i) => [id, (counts[i] as any).count ?? 0])),
@@ -288,7 +306,9 @@ export default function EmailOutreach() {
 
         {/* Replies */}
         <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><MessageSquare className="h-5 w-5 text-primary" />Latest replies</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><MessageSquare className="h-5 w-5 text-primary" />Latest replies</CardTitle>
+            {d && d.replies.some((r) => r.status === "needs_reply") && <p className="text-sm font-semibold text-[hsl(var(--tone-red))]">{d.replies.filter((r) => r.status === "needs_reply").length} need reply</p>}
+          </CardHeader>
           <CardContent>
             {!d ? "Loading…" : d.replies.length === 0 ? <p className="text-sm text-muted-foreground">No replies yet.</p> : (
               <ul className="divide-y divide-border text-sm">{d.replies.map((r) => (
@@ -303,8 +323,15 @@ export default function EmailOutreach() {
                     <div className="text-xs text-muted-foreground">{camps.find((c) => c.businessId === r.business_id && c.campaignId === String(r.provider_campaign_id))?.name ?? `Campaign ${r.provider_campaign_id}`}</div>
                     {!r.crm_contact_id && <div className="text-xs text-muted-foreground">No linked CRM record</div>}
                   </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={r.status} />
                   <span className="text-muted-foreground">{day(r.occurred_at)}</span>
                   <Button variant="outline" size="sm" disabled={!r.liftor_contact_id} onClick={() => setConversation(r)}><MessageSquare className="mr-2 h-4 w-4" />Open conversation</Button>
+                  <ConversationActions status={r.status} inPipeline={r.in_pipeline} onChanged={live.refresh}
+                    src={{ businessId: r.business_id, contactId: r.liftor_contact_id ?? null, sourceType: "campaign_reply", sourceKey: threadKey(r as any),
+                      sourceLabel: camps.find((c) => c.businessId === r.business_id && c.campaignId === String(r.provider_campaign_id))?.name ?? `Campaign ${r.provider_campaign_id}`,
+                      providerCampaignId: String(r.provider_campaign_id), cameInAt: r.occurred_at }} />
+                  </div>
                 </li>))}</ul>
             )}
           </CardContent>
@@ -316,7 +343,7 @@ export default function EmailOutreach() {
       <DetailSheet c={detail} onClose={() => setDetail(null)} onApprove={approve} onLaunch={launch} launching={launching} onAddPeople={(c) => setAddPeople(c)} />
       {d && <NewCampaignDialog open={creating} onClose={() => setCreating(false)} businesses={d.biz} onSaved={live.refresh} />}
       <AddPeopleDialog c={addPeople} onClose={() => setAddPeople(null)} onDone={live.refresh} />
-      <Dialog open={!!conversation} onOpenChange={(open) => !open && setConversation(null)}>
+      <Dialog open={!!conversation} onOpenChange={(open) => { if (!open) { setConversation(null); live.refresh(); } }}>
         <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{conversation?.lead_email ?? "Customer conversation"}</DialogTitle></DialogHeader>
           {conversation?.liftor_contact_id && <CRMEmailConversations key={threadKey(conversation as any)} contactId={conversation.liftor_contact_id} initialScope={conversation as any} />}
         </DialogContent>

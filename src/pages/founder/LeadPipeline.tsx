@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import FounderLayout from "@/components/founder/FounderLayout";
 import { toast } from "sonner";
+import SalesPipelineBoard from "@/components/founder/pipeline/SalesPipelineBoard";
+import DiscountLadderCard from "@/components/founder/pipeline/DiscountLadderCard";
 
 const stages = [
   { value: "new_inquiry", label: "New Inquiry" },
@@ -52,8 +54,10 @@ const LeadPipeline = () => {
   return (
     <FounderLayout>
       <div>
+        <SalesPipelineBoard />
+        <DiscountLadderCard />
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl font-bold">Lead Pipeline</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold">Website proposal requests</h1>
           <p className="text-muted-foreground mt-1">Drag leads between stages to manage your pipeline</p>
         </div>
 

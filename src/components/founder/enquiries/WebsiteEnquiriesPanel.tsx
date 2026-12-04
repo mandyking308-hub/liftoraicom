@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Globe, RefreshCw } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { conversationStatus, byStatusPriority, type ConversationStatus } from "@/lib/conversationStatus";
+import { StatusBadge, ConversationActions } from "@/components/founder/pipeline/ConversationControls";
 
 type Enquiry = {
   id: string; business_id: string; contact_id: string | null; contact_name: string | null; contact_email: string;
@@ -32,7 +34,24 @@ export default function WebsiteEnquiriesPanel({ businessNames }: { businessNames
       if (error) throw error;
       if (settingsError) throw settingsError;
       if (snapshotError) throw snapshotError;
-      return { rows: (rows ?? []) as Enquiry[], settings, snapshot };
+      const ids = (rows ?? []).map((r: Enquiry) => r.id);
+      const [msgs, states, deals] = ids.length ? await Promise.all([
+        (supabase as any).from("website_enquiry_messages").select("enquiry_row_id,status,direction,sent_at").in("enquiry_row_id", ids),
+        (supabase as any).from("conversation_states").select("source_key,closed_at").eq("source_type", "website_enquiry").in("source_key", ids),
+        (supabase as any).from("sales_pipeline_deals").select("contact_id,business_id,stage").in("stage", ["interested", "proposal_sent"]),
+      ]) : [{ data: [] }, { data: [] }, { data: [] }];
+      if (msgs.error || states.error || deals.error) throw msgs.error ?? states.error ?? deals.error;
+      const closed = new Set((states.data ?? []).filter((x: any) => x.closed_at).map((x: any) => x.source_key));
+      const openDeals = new Set((deals.data ?? []).map((x: any) => `${x.business_id}:${x.contact_id}`));
+      const withStatus = (rows ?? []).map((r: Enquiry) => ({
+        ...r,
+        status: conversationStatus({
+          closed: closed.has(r.id), lastInboundAt: r.occurred_at,
+          outbound: (msgs.data ?? []).filter((m: any) => m.enquiry_row_id === r.id && m.direction !== "inbound").map((m: any) => ({ status: m.status, at: m.sent_at })),
+        }) as ConversationStatus,
+        inPipeline: !!r.contact_id && openDeals.has(`${r.business_id}:${r.contact_id}`),
+      })).sort((a: any, b: any) => byStatusPriority(a.status, b.status));
+      return { rows: withStatus as (Enquiry & { status: ConversationStatus; inPipeline: boolean })[], settings, snapshot };
     },
   });
 
@@ -100,6 +119,9 @@ export default function WebsiteEnquiriesPanel({ businessNames }: { businessNames
               <div className="flex flex-wrap gap-2">{Object.entries(counts).map(([b, n]) => (
                 <Badge key={b} variant="secondary">{businessNames[b] ?? "Business"}: {n}</Badge>))}</div>
             )}
+            {(q.data?.rows ?? []).some((r) => r.status === "needs_reply") && (
+              <p className="text-sm font-semibold text-[hsl(var(--tone-red))]">{(q.data?.rows ?? []).filter((r) => r.status === "needs_reply").length} need reply</p>
+            )}
             {(q.data?.rows ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No website enquiries received in Liftor.</p> : (
               <ul className="divide-y divide-border text-sm">{(q.data?.rows ?? []).map((r) => (
                 <li key={r.id} className="flex flex-wrap justify-between gap-2 py-2">
@@ -115,16 +137,19 @@ export default function WebsiteEnquiriesPanel({ businessNames }: { businessNames
                       {[businessNames[r.business_id], r.organisation_name, r.role_title, r.country, r.enquiry_type].filter(Boolean).join(" · ")}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={r.status} />
                     <span className="text-muted-foreground">{new Date(r.occurred_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
                     <Button size="sm" variant="outline" onClick={() => setOpenEnquiry(r)}>Open conversation</Button>
+                    <ConversationActions status={r.status} inPipeline={r.inPipeline} onChanged={() => qc.invalidateQueries({ queryKey: ["website-enquiries"] })}
+                      src={{ businessId: r.business_id, contactId: r.contact_id, sourceType: "website_enquiry", sourceKey: r.id, sourceLabel: "Website enquiry", cameInAt: r.occurred_at }} />
                   </div>
                 </li>))}</ul>
             )}
           </>
         )}
       </CardContent>
-      <WebsiteEnquiryConversation enquiry={openEnquiry} mailbox={q.data?.settings?.reply_mailbox_email} sendingEnabled={!!q.data?.settings?.sending_enabled} onClose={() => setOpenEnquiry(null)} />
+      <WebsiteEnquiryConversation enquiry={openEnquiry} mailbox={q.data?.settings?.reply_mailbox_email} sendingEnabled={!!q.data?.settings?.sending_enabled} onClose={() => { setOpenEnquiry(null); qc.invalidateQueries({ queryKey: ["website-enquiries"] }); }} />
     </Card>
   );
 }

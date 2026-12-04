@@ -233,3 +233,9 @@
 
 - [x] Holiday pause: no sending 21 Dec 2026 – 4 Jan 2027 or UK bank holidays (pause/resume campaign 4664652)
 - [x] Set each Smartlead mailbox back to 25 emails/day
+
+## Sales pipeline (4 Dec 2026)
+- [x] Reply status labels + Close + Add to pipeline on Latest replies and Website enquiries
+- [x] Pipeline page: Interested → Proposal sent → Won / Lost with business, source, date, follow-up
+- [ ] Discount ladder: screen built; waits on the three real codes created in Dodo
+- [ ] AI automatic chasing (Stage C) — later, after Stage A runs on real replies

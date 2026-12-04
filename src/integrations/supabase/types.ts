@@ -18473,6 +18473,43 @@ export type Database = {
         }
         Relationships: []
       }
+      conversation_states: {
+        Row: {
+          business_id: string
+          closed_at: string | null
+          closed_by: string | null
+          contact_id: string | null
+          created_at: string
+          id: string
+          source_key: string
+          source_type: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          closed_at?: string | null
+          closed_by?: string | null
+          contact_id?: string | null
+          created_at?: string
+          id?: string
+          source_key: string
+          source_type: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          closed_at?: string | null
+          closed_by?: string | null
+          contact_id?: string | null
+          created_at?: string
+          id?: string
+          source_key?: string
+          source_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       conversations: {
         Row: {
           ai_last_used_at: string | null
@@ -56268,6 +56305,86 @@ export type Database = {
           offer_id?: string | null
           product_id?: string | null
           source_agent?: string | null
+        }
+        Relationships: []
+      }
+      sales_discount_ladder: {
+        Row: {
+          dodo_code: string | null
+          percent: number
+          step: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          dodo_code?: string | null
+          percent: number
+          step: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          dodo_code?: string | null
+          percent?: number
+          step?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      sales_pipeline_deals: {
+        Row: {
+          business_id: string
+          came_in_at: string
+          contact_id: string
+          created_at: string
+          created_by: string | null
+          follow_up_on: string | null
+          id: string
+          notes: string
+          provider_campaign_id: string | null
+          source_key: string
+          source_label: string
+          source_type: string
+          stage: string
+          stop_reason: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          business_id: string
+          came_in_at: string
+          contact_id: string
+          created_at?: string
+          created_by?: string | null
+          follow_up_on?: string | null
+          id?: string
+          notes?: string
+          provider_campaign_id?: string | null
+          source_key: string
+          source_label?: string
+          source_type: string
+          stage?: string
+          stop_reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          came_in_at?: string
+          contact_id?: string
+          created_at?: string
+          created_by?: string | null
+          follow_up_on?: string | null
+          id?: string
+          notes?: string
+          provider_campaign_id?: string | null
+          source_key?: string
+          source_label?: string
+          source_type?: string
+          stage?: string
+          stop_reason?: string | null
+          updated_at?: string
         }
         Relationships: []
       }
