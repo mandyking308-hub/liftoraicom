@@ -51,6 +51,8 @@ Deno.serve(async (req) => {
         role_title: e.role_title ?? null,
         country: e.country ?? null,
         enquiry_type: e.enquiry_type ?? null,
+        // Already screened by the handoff core for child/private content.
+        message: typeof e.message === "string" ? e.message.slice(0, 8000) : null,
         consent_contact: e.consent_contact === true,
         occurred_at: e.occurred_at,
       }, { onConflict: "event_id", ignoreDuplicates: true });

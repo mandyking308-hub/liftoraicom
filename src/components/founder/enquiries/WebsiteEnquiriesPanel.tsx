@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import WebsiteEnquiryConversation from "./WebsiteEnquiryConversation";
 import { Link } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -10,18 +11,19 @@ import { supabase } from "@/integrations/supabase/client";
 
 type Enquiry = {
   id: string; business_id: string; contact_id: string | null; contact_name: string | null; contact_email: string;
-  organisation_name: string | null; role_title: string | null; country: string | null; enquiry_type: string | null; occurred_at: string;
+  organisation_name: string | null; role_title: string | null; country: string | null; enquiry_type: string | null; occurred_at: string; message: string | null;
 };
 
 /** Website enquiries for every business, answered from one shared mailbox. */
 export default function WebsiteEnquiriesPanel({ businessNames }: { businessNames: Record<string, string> }) {
   const qc = useQueryClient();
+  const [openEnquiry, setOpenEnquiry] = useState<Enquiry | null>(null);
   const q = useQuery({
     queryKey: ["website-enquiries"],
     queryFn: async () => {
       const [{ data: rows, error }, { data: settings, error: settingsError }, { data: snapshot, error: snapshotError }] = await Promise.all([
         (supabase as any).from("kindnesss_commercial_enquiries")
-          .select("id,business_id,contact_id,contact_name,contact_email,organisation_name,role_title,country,enquiry_type,occurred_at")
+          .select("id,business_id,contact_id,contact_name,contact_email,organisation_name,role_title,country,enquiry_type,occurred_at,message")
           .order("occurred_at", { ascending: false }).limit(200),
         (supabase as any).from("website_enquiry_settings").select("reply_mailbox_email,sending_enabled").eq("id", 1).maybeSingle(),
         supabase.from("kindnesss_summary_snapshots").select("summary,status,error_code,outbox_status,fetched_at")
@@ -108,16 +110,21 @@ export default function WebsiteEnquiriesPanel({ businessNames }: { businessNames
                       </Button>
                     ) : <span className="font-semibold">{r.contact_name || r.contact_email}</span>}
                     <div className="text-xs text-muted-foreground">{r.contact_email}</div>
+                    {r.message && <p className="mt-1 line-clamp-2 text-xs">{r.message}</p>}
                     <div className="text-xs text-muted-foreground">
                       {[businessNames[r.business_id], r.organisation_name, r.role_title, r.country, r.enquiry_type].filter(Boolean).join(" · ")}
                     </div>
                   </div>
-                  <span className="text-muted-foreground">{new Date(r.occurred_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-muted-foreground">{new Date(r.occurred_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</span>
+                    <Button size="sm" variant="outline" onClick={() => setOpenEnquiry(r)}>Open conversation</Button>
+                  </div>
                 </li>))}</ul>
             )}
           </>
         )}
       </CardContent>
+      <WebsiteEnquiryConversation enquiry={openEnquiry} mailbox={q.data?.settings?.reply_mailbox_email} sendingEnabled={!!q.data?.settings?.sending_enabled} onClose={() => setOpenEnquiry(null)} />
     </Card>
   );
 }

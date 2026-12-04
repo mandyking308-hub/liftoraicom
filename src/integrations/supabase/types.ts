@@ -36643,6 +36643,7 @@ export type Database = {
           enquiry_type: string | null
           event_id: string
           id: string
+          message: string | null
           occurred_at: string
           organisation_name: string | null
           received_at: string
@@ -36661,6 +36662,7 @@ export type Database = {
           enquiry_type?: string | null
           event_id: string
           id?: string
+          message?: string | null
           occurred_at: string
           organisation_name?: string | null
           received_at?: string
@@ -36678,6 +36680,7 @@ export type Database = {
           enquiry_type?: string | null
           event_id?: string
           id?: string
+          message?: string | null
           occurred_at?: string
           organisation_name?: string | null
           received_at?: string
@@ -74023,6 +74026,88 @@ export type Database = {
           webhook_event_type?: string
         }
         Relationships: []
+      }
+      website_enquiry_messages: {
+        Row: {
+          ai_generated: boolean
+          approved_at: string | null
+          approved_by: string | null
+          body: string
+          business_id: string
+          contact_id: string | null
+          created_at: string
+          created_by: string | null
+          direction: string
+          enquiry_row_id: string
+          error: string | null
+          from_email: string | null
+          id: string
+          provider_message_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string
+          to_email: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ai_generated?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          body?: string
+          business_id: string
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          direction: string
+          enquiry_row_id: string
+          error?: string | null
+          from_email?: string | null
+          id?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status: string
+          subject?: string
+          to_email: string
+          updated_at?: string
+        }
+        Update: {
+          ai_generated?: boolean
+          approved_at?: string | null
+          approved_by?: string | null
+          body?: string
+          business_id?: string
+          contact_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          enquiry_row_id?: string
+          error?: string | null
+          from_email?: string | null
+          id?: string
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          to_email?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "website_enquiry_messages_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "website_enquiry_messages_enquiry_row_id_fkey"
+            columns: ["enquiry_row_id"]
+            isOneToOne: false
+            referencedRelation: "kindnesss_commercial_enquiries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       website_enquiry_settings: {
         Row: {
