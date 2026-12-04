@@ -11,7 +11,7 @@
  * Provider data may never weaken a Liftor block.
  */
 
-export const SENDABILITY_VERSION = "outbound-sendability-1.1.0";
+export const SENDABILITY_VERSION = "outbound-sendability-1.1.1";
 
 export type SendabilityBlockCode =
   | "globally_suppressed"
@@ -119,7 +119,11 @@ export function evaluateOutboundSendability(
   // uploaded contact/business/campaign. It never changes verification evidence.
   const approvalScope = opts.business_id && opts.campaign_id
     ? `email-risk-approved:${opts.business_id}:${opts.campaign_id}` : null;
-  const riskApproved = contact.source === "crm_upload" && approvalScope !== null
+  const approvedImportSource = contact.source === "crm_upload"
+    || (contact.source === "apollo_education_csv_2026_10"
+      && opts.business_id === "640de582-a112-4d16-a221-03c27f00c6ec"
+      && opts.campaign_id === "4664652");
+  const riskApproved = approvedImportSource && approvalScope !== null
     && contact.tags?.includes(approvalScope) === true;
   const reviewableRisk = ["unknown", "catch_all_risky", "catch_all", "risky"].includes(verified);
   if (verified && UNACCEPTABLE_VERIFIED_STATUS.has(verified) && !(riskApproved && reviewableRisk)) {

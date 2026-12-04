@@ -102,4 +102,31 @@ describe("outbound sendability", () => {
     expect(evaluateOutboundSendability({ ...approved, do_not_contact_at: "2026-12-03T10:28:12Z" }, scope).sendable).toBe(false);
     expect(evaluateOutboundSendability({ ...approved, compliance_status: "blocked" }, scope).sendable).toBe(false);
   });
+
+  const olderApollo = { ...approved, source: "apollo_education_csv_2026_10", sendable_status: "sendable", compliance_status: "outreach_allowed" };
+  it("accepts the reviewed older Apollo import only with exact Kindnesss main-campaign approval", () => {
+    const result = evaluateOutboundSendability(olderApollo, scope);
+    expect(result.sendable).toBe(true);
+    expect(result.snapshot.email_verified_status).toBe("unknown");
+    expect(result.snapshot.email_risk_approval_scope).toBe(olderApollo.tags?.[0]);
+    expect(evaluateOutboundSendability({ ...olderApollo, tags: [] }, scope).sendable).toBe(false);
+    expect(evaluateOutboundSendability(olderApollo, { ...scope, campaign_id: "4103531" }).sendable).toBe(false);
+    expect(evaluateOutboundSendability(olderApollo, { ...scope, business_id: "other-business" }).sendable).toBe(false);
+    expect(evaluateOutboundSendability({ ...olderApollo, source: "apollo_research" }, scope).sendable).toBe(false);
+  });
+  it("older Apollo approval never permits bounced recipients", () => {
+    expect(evaluateOutboundSendability({ ...olderApollo, hard_bounced: true }, scope).hard_blockers).toContain("hard_bounced");
+  });
+  it("older Apollo approval never permits unsubscribe requests", () => {
+    expect(evaluateOutboundSendability({ ...olderApollo, unsubscribed_at: "2026-12-04T09:19:00Z" }, scope).hard_blockers).toContain("unsubscribed");
+  });
+  it("older Apollo approval preserves suppression and do-not-contact", () => {
+    expect(evaluateOutboundSendability({ ...olderApollo, is_globally_suppressed: true }, scope).sendable).toBe(false);
+    expect(evaluateOutboundSendability({ ...olderApollo, do_not_contact_at: "2026-12-04T09:19:00Z" }, scope).sendable).toBe(false);
+  });
+  it("older Apollo approval preserves invalid-email and compliance blocks", () => {
+    expect(evaluateOutboundSendability({ ...olderApollo, email: "bad-email" }, scope).sendable).toBe(false);
+    expect(evaluateOutboundSendability({ ...olderApollo, email_verified_status: "invalid" }, scope).sendable).toBe(false);
+    expect(evaluateOutboundSendability({ ...olderApollo, compliance_status: "blocked" }, scope).sendable).toBe(false);
+  });
 });

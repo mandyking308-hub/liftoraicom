@@ -1,5 +1,10 @@
 # Roadmap
 
+## Approved older Apollo campaign addition — 4 Dec 2026
+- [x] Applied exact business/campaign-scoped founder risk acceptance to the reviewed 911 older Apollo contacts; original source, unknown verification, legitimate-interest and outreach evidence unchanged. Shared evaluator accepts this source only for canonical Kindnesss campaign 4664652 with durable approval; 24 focused tests pass.
+- [x] Added all 911 through five authenticated bounded requests (200/200/200/200/111), no retry/restart; sync confirmed 9,074 distinct provider members, ACTIVE, zero new mismatches and zero missing among 9,073 active CRM Education contacts. All 6,553 unique emails across all five uploaded files present, no duplicate provider emails; all 911 have campaign journey entries.
+- [x] Provider readback: four steps, 7-day gaps, weekdays 10:00–17:00 Europe/London, 316 new leads/day, stop on reply, 179 connected GSM senders, no GHAT or connection issues; 3,554 sends. All ten provider bounces and provider unsubscribes have canonical blocks. Desktop/mobile dashboard shows 9,074, CRM 9,073 in campaigns / zero outside, reviewed record shows added journey and original unknown status; build OK. Existing capacity/calendar projections are not readiness evidence and were not changed.
+
 ## Older Apollo CRM review — 4 Dec 2026
 - [x] Archived the exact 38 approved non-campaign contacts with dated tags, preserving all history and suppression evidence; all 911 older Apollo Education contacts retained and unblocked. Live active CRM: 9,073 total, 8,162 in campaigns, 911 outside.
 - [x] Replaced misleading usable/held-back wording with recorded verification and contact-block facts; Review Education contacts and /founder/crm?review=apollo show all 911 without adding anyone or changing verification evidence.
