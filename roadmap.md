@@ -1,5 +1,9 @@
 # Roadmap
 
+## Additional Education CSV — 4 Dec 2026
+- [x] Imported apollo-contacts-export_25.csv into CRM only: 1,515 new Education contacts; one repeated email and 14 missing-email rows skipped.
+- [x] Signed-in upload → save → reload → readback verified all 1,515 unique Education contacts, zero campaign mappings before/after; CRM total 8,636. No emails or provider changes; build OK.
+
 ## CRM upload recovery — 4 Dec 2026
 - [x] Correct blank name/company/job-title handling without changing eligibility or campaign state; partial-upload results no longer claim completion.
 - [x] Twelve isolated database/parser tests passed; live function correction confirmed and signed-in upload/save/reload/readback verified; build OK.
