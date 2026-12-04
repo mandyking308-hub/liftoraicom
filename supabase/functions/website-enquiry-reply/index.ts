@@ -65,7 +65,6 @@ Deno.serve(async (req) => {
       const { data: history } = await admin.from("website_enquiry_messages").select("direction,body,status").eq("enquiry_row_id", e.id).in("status", ["sent", "received"]).order("created_at");
       let body = "";
       if (p.action === "draft") {
-        if (!e.message) return json({ error: "This enquiry arrived without its message, so the AI has nothing to answer. Write the reply yourself." }, 409);
         const thread = (history ?? []).map((m: any) => `${m.direction === "outbound" ? "Us" : "Them"}: ${m.body}`).join("\n\n");
         const ai = await callAIGateway({
           business_id: e.business_id, user_id: auth.user_id, action_type: "website_enquiry_draft", task_category: "drafting",
@@ -73,7 +72,7 @@ Deno.serve(async (req) => {
           model: "openai/gpt-6.1-terra",
           messages: [
             { role: "system", content: `You write warm, concise, professional email replies for ${bizName} to people who contacted it through its website. Answer what they asked using only facts in the enquiry; never invent prices, dates, links or promises. If unsure, offer a short call or ask a clarifying question. Plain text, no subject line, sign off as "The ${bizName} team". Never ask for children's or personal details.` },
-            { role: "user", content: `Enquirer: ${e.contact_name ?? ""}${e.organisation_name ? `, ${e.organisation_name}` : ""}${e.role_title ? ` (${e.role_title})` : ""}\nEnquiry type: ${e.enquiry_type ?? "general"}\nTheir message:\n${e.message}${thread ? `\n\nConversation so far:\n${thread}` : ""}\n\nWrite the reply.` },
+            { role: "user", content: `Enquirer: ${e.contact_name ?? ""}${e.organisation_name ? `, ${e.organisation_name}` : ""}${e.role_title ? ` (${e.role_title})` : ""}\nEnquiry type: ${e.enquiry_type ?? "general"}\n${e.message ? `Their message:\n${e.message}` : "Their message text was not received. Thank them for getting in touch about this enquiry type, briefly say how we can help, and ask what they would like to discuss or offer a short call. Do not pretend to know what they wrote."}${thread ? `\n\nConversation so far:\n${thread}` : ""}\n\nWrite the reply.` },
           ],
         });
         if (ai.status !== "completed") return json({ error: ai.status === "rate_limited" ? "AI is busy, try again shortly." : ai.status === "payment_required" ? "AI credits have run out." : "AI could not prepare a draft." }, ai.http_status >= 400 ? ai.http_status : 502);

@@ -63,7 +63,7 @@ export default function WebsiteEnquiryConversation({ enquiry, mailbox, sendingEn
           <div className="rounded-md border border-border p-3">
             <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span>Their enquiry</span><span>{enquiry && new Date(enquiry.occurred_at).toLocaleString("en-GB")}</span></div>
             {enquiry?.message ? <p className="whitespace-pre-wrap">{enquiry.message}</p>
-              : <p className="text-muted-foreground">This enquiry arrived before Liftor saved messages, so the text wasn't kept. You can still write to them.</p>}
+              : <p className="text-muted-foreground">This enquiry arrived before Liftor saved messages, so the text wasn't kept. The AI draft will thank them and ask how you can help.</p>}
           </div>
           {(q.data ?? []).filter((m) => m.status === "sent" || m.status === "received").map((m) => (
             <div key={m.id} className={`rounded-md border p-3 ${m.direction === "outbound" ? "border-primary/40 bg-primary/5" : "border-border"}`}>
@@ -96,7 +96,7 @@ export default function WebsiteEnquiryConversation({ enquiry, mailbox, sendingEn
             </div>
           ) : (
             <div className="flex flex-wrap gap-2">
-              <Button disabled={act.isPending || !enquiry?.message} onClick={() => run({ action: "draft", enquiry_id: enquiry!.id })}>{act.isPending ? "Working…" : "Create AI draft"}</Button>
+              <Button disabled={act.isPending} onClick={() => run({ action: "draft", enquiry_id: enquiry!.id })}>{act.isPending ? "Working…" : "Create AI draft"}</Button>
               <Button variant="outline" disabled={act.isPending} onClick={() => run({ action: "write", enquiry_id: enquiry!.id })}>Write my own</Button>
             </div>
           )}
