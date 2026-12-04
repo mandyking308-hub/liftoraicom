@@ -16,6 +16,7 @@ import SpreadsheetImportDialog from "@/components/founder/contacts/SpreadsheetIm
 import AddToCampaignDialog from "@/components/founder/contacts/AddToCampaignDialog";
 import { CRM_FIELDS } from "@/lib/spreadsheetImport";
 import CRMEmailConversations from "@/components/founder/crm/CRMEmailConversations";
+import { collectContactIds } from "@/lib/contactBatches";
 
 type Person = { id: string; email: string; name: string | null; company: string | null; role: string | null; country: string | null; tags: string[] | null; email_verified_status: string | null; last_contacted_at: string | null; blocked: boolean; campaigns: string[]; hard_bounced?: boolean | null; unsubscribed_at?: string | null; do_not_contact_at?: string | null; is_globally_suppressed?: boolean | null };
 type Summary = { total: number; usable: number; in_campaign: number; types: Record<string, number>; countries: string[] };
@@ -79,11 +80,17 @@ export default function CustomerCRM() {
   useEffect(() => { if (!campaignId && camps.length) setCampaignId(camps[camps.length - 1].id); }, [camps, campaignId]);
 
   async function addAllMatching() {
-    const { data, error } = await supabase.rpc("crm_people_search" as never, { ...filters(), p_ids_only: true } as never);
-    if (error) { toast.error("Could not collect people"); return; }
-    const d = data as unknown as { total: number; ids: string[] };
-    if (d.total > d.ids.length) toast.message(`Adding the first ${d.ids.length.toLocaleString("en-GB")} of ${d.total.toLocaleString("en-GB")}. Repeat to add the rest.`);
-    setAddIds(d.ids);
+    const selectedFilters = filters();
+    try {
+      const ids = await collectContactIds(async () => {
+        const { data, error } = await supabase.rpc("crm_people_search" as never, { ...selectedFilters, p_ids_only: true } as never);
+        if (error) throw new Error(error.message);
+        const result = data as unknown as { total: number; ids: string[] };
+        if (result.total !== result.ids.length) throw new Error("The complete selection was not returned.");
+        return { total: result.total, rows: result.ids.map(id => ({ id })) };
+      });
+      setAddIds(ids);
+    } catch (error) { toast.error(`Could not collect all people: ${(error as Error).message}`); }
   }
 
   const types = Array.from(new Set([...DEFAULT_TYPES, ...Object.keys(summary?.types ?? {})])).sort();

@@ -3,7 +3,6 @@ import * as XLSX from "xlsx";
 
 export type ImportField = { key: string; label: string; synonyms: string[]; required?: boolean };
 
-export const MAX_IMPORT_ROWS = 50000;
 export const IMPORT_CHUNK = 500;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Complete lists without overall limits — 4 Dec 2026
+- [x] Removed overall upload/selection caps; complete campaign selections run in sequential 200-contact requests with progress, partial-error reporting and read-only refresh. Uncapped IDs selection avoids slow correspondence lookups; stable ordering retained for CRM pages.
+- [x] Twelve isolated database/helper/parser tests passed; signed-in real selection collected all 9,110 CRM contacts, 50,001-row preview accepted without saving test data; intercepted Add UI processed 9,110 unique IDs exactly once with no provider writes. Build OK.
+- [x] Files 21–23 reconciled and saved: file 21 all 26 already present; file 22 had 2,000 of 2,474 email contacts, restored 474; file 23 all 56 present. Verified every valid email and Education tag; preserved four suppressed records, skipped 23 missing-email rows and three within-file duplicate rows. CRM total 9,110; no campaign additions in this task.
+
 ## Complete approved Education campaign additions — 4 Dec 2026
 - [x] Rechecked both CSVs and added 1,966 verified, explicitly Not Catch-all Education contacts to existing campaign 4664652. Corrected earlier 1,994 estimate: 28 further rows lack catch-all clearance (27 blank, one Catch-all); three Extrapolated contacts remain held. No override of standing eligibility.
 - [x] Smartlead sync confirmed all 1,966 exact CRM IDs are present, total 7,601, ACTIVE; Email outreach displays 7,601. No restart, sequence/sender changes or duplicate memberships. Remaining 31 source contacts held under existing rules, not a pending approved add.

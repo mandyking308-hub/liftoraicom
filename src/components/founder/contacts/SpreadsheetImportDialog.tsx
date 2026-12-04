@@ -5,7 +5,8 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
-import { autoMap, prepareRows, readSpreadsheet, IMPORT_CHUNK, MAX_IMPORT_ROWS, type ImportField } from "@/lib/spreadsheetImport";
+import { autoMap, prepareRows, readSpreadsheet, IMPORT_CHUNK, type ImportField } from "@/lib/spreadsheetImport";
+import { processContactBatches } from "@/lib/contactBatches";
 
 type Result = Record<string, number>;
 
@@ -38,7 +39,6 @@ export default function SpreadsheetImportDialog({
     try {
       const g = await readSpreadsheet(f);
       if (g.length < 2) throw new Error("The file has no rows under the header.");
-      if (g.length - 1 > MAX_IMPORT_ROWS) throw new Error(`Please split the file: up to ${MAX_IMPORT_ROWS.toLocaleString("en-GB")} rows at a time.`);
       setGrid(g); setFileName(f.name); setMapping(autoMap(g[0], fields)); setResult(null);
     } catch (e) { toast.error((e as Error).message); }
   }
@@ -48,11 +48,10 @@ export default function SpreadsheetImportDialog({
     setSaving(true); setProgress(0); setSaveError(null);
     const total: Result = {};
     try {
-      for (let i = 0; i < prepared.rows.length; i += IMPORT_CHUNK) {
-        const r = await saveChunk(prepared.rows.slice(i, i + IMPORT_CHUNK));
-        for (const [k, v] of Object.entries(r)) total[k] = (total[k] ?? 0) + (Number(v) || 0);
-        setProgress(Math.round(((i + IMPORT_CHUNK) / prepared.rows.length) * 100));
-      }
+      await processContactBatches(prepared.rows, IMPORT_CHUNK, saveChunk, (processed, totals) => {
+        Object.assign(total, totals);
+        setProgress(Math.round((processed / prepared.rows.length) * 100));
+      });
       setResult(total); onDone();
     } catch (e) {
       setSaveError((e as Error).message);
