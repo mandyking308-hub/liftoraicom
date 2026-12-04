@@ -11,7 +11,7 @@
  * Provider data may never weaken a Liftor block.
  */
 
-export const SENDABILITY_VERSION = "outbound-sendability-1.0.0";
+export const SENDABILITY_VERSION = "outbound-sendability-1.1.0";
 
 export type SendabilityBlockCode =
   | "globally_suppressed"
@@ -41,6 +41,8 @@ export interface SendabilityContact {
   do_not_contact_at?: string | null;
   do_not_contact_reason?: string | null;
   conversation_active?: boolean | null;
+  source?: string | null;
+  tags?: string[] | null;
 }
 
 export interface SendabilitySnapshot {
@@ -56,6 +58,7 @@ export interface SendabilitySnapshot {
   conversation_active: boolean;
   captured_at: string;
   version: string;
+  email_risk_approval_scope: string | null;
 }
 
 export interface SendabilityResult {
@@ -88,7 +91,7 @@ export function isHardBlock(code: SendabilityBlockCode): boolean {
 
 export function evaluateOutboundSendability(
   contact: SendabilityContact,
-  opts: { now?: string; require_reveal?: boolean } = {},
+  opts: { now?: string; require_reveal?: boolean; business_id?: string; campaign_id?: string } = {},
 ): SendabilityResult {
   const now = opts.now ?? new Date().toISOString();
   const blockers: SendabilityBlockCode[] = [];
@@ -112,10 +115,20 @@ export function evaluateOutboundSendability(
   }
 
   const verified = (contact.email_verified_status ?? "").toLowerCase();
-  if (verified && UNACCEPTABLE_VERIFIED_STATUS.has(verified)) blockers.push("email_not_verified");
+  // A durable founder approval accepts email uncertainty only for this exact
+  // uploaded contact/business/campaign. It never changes verification evidence.
+  const approvalScope = opts.business_id && opts.campaign_id
+    ? `email-risk-approved:${opts.business_id}:${opts.campaign_id}` : null;
+  const riskApproved = contact.source === "crm_upload" && approvalScope !== null
+    && contact.tags?.includes(approvalScope) === true;
+  const reviewableRisk = ["unknown", "catch_all_risky", "catch_all", "risky"].includes(verified);
+  if (verified && UNACCEPTABLE_VERIFIED_STATUS.has(verified) && !(riskApproved && reviewableRisk)) {
+    blockers.push("email_not_verified");
+  }
 
   const sendableStatus = (contact.sendable_status ?? "").toLowerCase();
-  if (sendableStatus && !ACCEPTABLE_SENDABLE_STATUS.has(sendableStatus)) {
+  if (sendableStatus && !ACCEPTABLE_SENDABLE_STATUS.has(sendableStatus)
+      && !(riskApproved && reviewableRisk && sendableStatus === "needs_review")) {
     blockers.push("not_sendable_status");
   }
 
@@ -150,6 +163,7 @@ export function evaluateOutboundSendability(
     conversation_active: contact.conversation_active === true,
     captured_at: now,
     version: SENDABILITY_VERSION,
+    email_risk_approval_scope: riskApproved ? approvalScope : null,
   };
 
   return {

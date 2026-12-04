@@ -187,7 +187,7 @@ export default function CustomerCRM() {
                   <tr key={r.id} className="cursor-pointer border-b hover:bg-muted/40" onClick={() => setPerson(r)}>
                     <td className="p-3" onClick={(e) => e.stopPropagation()}><Checkbox aria-label={`Select ${r.email}`} checked={selected.has(r.id)} onCheckedChange={(v) => setSelected((s) => { const n = new Set(s); v ? n.add(r.id) : n.delete(r.id); return n; })} /></td>
                     <td className="p-3"><div className="font-medium">{r.name || "—"}</div><div className="text-xs text-muted-foreground">{r.email}</div>
-                      {r.blocked && <Badge variant="destructive" className="mt-1">Do not contact</Badge>}
+                      {r.blocked && <Badge variant="destructive" className="mt-1">{r.unsubscribed_at ? "Unsubscribed" : r.hard_bounced ? "Email bounced" : "Do not contact"}</Badge>}
                       {!r.blocked && r.email_verified_status === "catch_all_risky" && <Badge variant="outline" className="mt-1">Catch-all</Badge>}
                     </td>
                     <td className="p-3">{r.company || "—"}<div className="text-xs text-muted-foreground">{r.role}</div></td>

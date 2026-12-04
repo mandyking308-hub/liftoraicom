@@ -43,9 +43,9 @@ async function sl(path: string, key: string, init?: RequestInit): Promise<unknow
 type Admin = ReturnType<typeof createClient>;
 
 /** Eligible CRM contacts for one business, with suppression/sendability safeguards applied. */
-async function eligibleContacts(admin: Admin, businessId: string, contactIds?: string[]) {
+async function eligibleContacts(admin: Admin, businessId: string, contactIds?: string[], campaignId?: string) {
   const rels: Array<Record<string, any>> = [];
-  const sel = "id, contact_id, campaign_eligible, do_not_contact, contacts!inner(id, email, first_name, last_name, company, email_verified_status, sendable_status, status, compliance_status, is_globally_suppressed, hard_bounced, unsubscribed_at, do_not_contact_at, conversation_active)";
+  const sel = "id, contact_id, campaign_eligible, do_not_contact, contacts!inner(id, email, first_name, last_name, company, email_verified_status, sendable_status, status, compliance_status, is_globally_suppressed, global_suppression_at, hard_bounced, unsubscribed_at, do_not_contact_at, conversation_active, source, tags)";
   if (contactIds) {
     for (let i = 0; i < contactIds.length; i += 200) {
       const { data } = await admin.from("business_contact_relationships").select(sel).eq("business_id", businessId).in("contact_id", contactIds.slice(i, i + 200));
@@ -67,7 +67,9 @@ async function eligibleContacts(admin: Admin, businessId: string, contactIds?: s
     const relBlock: string[] = [];
     if (r.campaign_eligible === false) relBlock.push("not_campaign_eligible");
     if (r.do_not_contact === true) relBlock.push("relationship_do_not_contact");
-    const ev = evaluateOutboundSendability({ ...(c ?? {}), email } as never);
+    const ev = evaluateOutboundSendability({ ...(c ?? {}), email } as never, {
+      business_id: businessId, campaign_id: campaignId,
+    });
     const all = [...relBlock, ...ev.blockers];
     if (all.length === 0 && email) eligible.push({ relId: r.id, contact: c, email });
     else for (const b of all) blockers[b] = (blockers[b] ?? 0) + 1;
@@ -218,7 +220,7 @@ Deno.serve(async (req) => {
         if (!contactIds.length) return json({ ok: false, error: "no_people_selected" }, 400);
         if (action === "add_people") await ensureRelationships(admin, businessId, contactIds);
       }
-      const { eligible, blockers, total } = await eligibleContacts(admin, businessId, contactIds);
+      const { eligible, blockers, total } = await eligibleContacts(admin, businessId, contactIds, campaignId);
       const existing = await existingCampaignEmails(admin, businessId, campaignId);
       const fresh = eligible.filter((l) => !existing.has(l.email));
       if (action === "preview_people") {

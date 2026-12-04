@@ -1,5 +1,10 @@
 # Roadmap
 
+## Founder-approved audience and suppression cleanup — 4 Dec 2026
+- [x] Permanently labelled and suppressed all ten confirmed bounced recipients and three recorded removal requests; retained evidence so reimports cannot re-enable them. Verified ten hard-bounce/suppressed records, three unsubscribe timestamps and thirteen audit entries.
+- [x] Added the seven remaining source contacts through the authenticated founder campaign-add flow; all 6,553 distinct email addresses from all five Apollo files confirmed present. Four uncertain addresses have exact business/campaign-scoped founder risk approvals; original verification evidence unchanged.
+- [x] Campaign remains ACTIVE with 8,163 members, 3,554 sent emails to 2,572 people; stop-on-reply and weekday 10:00–17:00 UK schedule verified unchanged. Signed-in CRM shows all seven memberships and Bounced/Unsubscribed labels; 13 sendability tests pass, build OK. No restart or sender/sequence changes.
+
 ## Complete lists without overall limits — 4 Dec 2026
 - [x] Removed overall upload/selection caps; complete campaign selections run in sequential 200-contact requests with progress, partial-error reporting and read-only refresh. Uncapped IDs selection avoids slow correspondence lookups; stable ordering retained for CRM pages.
 - [x] Twelve isolated database/helper/parser tests passed; signed-in real selection collected all 9,110 CRM contacts, 50,001-row preview accepted without saving test data; intercepted Add UI processed 9,110 unique IDs exactly once with no provider writes. Build OK.
