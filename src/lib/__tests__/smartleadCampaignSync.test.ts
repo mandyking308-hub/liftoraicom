@@ -55,9 +55,9 @@ describe("smartlead campaign sync logic", () => {
 
 import { buildReplyPayload, trackingFlags } from "../../../supabase/functions/_shared/smartleadCampaignSync";
 describe("reply payload + tracking flags", () => {
-  it("builds the documented reply-email-thread body", () => {
+  it("builds the documented reply-email-thread body without the rejected lead_id field", () => {
     expect(buildReplyPayload("4714610528", "Thanks", "<m@x>", "2026-10-09T10:00:00Z", "abc-123"))
-      .toEqual({ lead_id: 4714610528, email_stats_id: "abc-123", email_body: "Thanks", reply_message_id: "<m@x>", reply_email_time: "2026-10-09T10:00:00.000Z" });
+      .toEqual({ email_stats_id: "abc-123", email_body: "Thanks", reply_message_id: "<m@x>", reply_email_time: "2026-10-09T10:00:00.000Z" });
   });
   it("fails closed when reply id or time missing", () => {
     expect(() => buildReplyPayload("1", "x", null, "2026-10-09T10:00:00Z", "s")).toThrow();

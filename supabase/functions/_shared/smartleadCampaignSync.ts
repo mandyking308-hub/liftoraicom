@@ -111,7 +111,8 @@ export function buildReplyPayload(leadId: unknown, body: unknown, replyMessageId
   if (!leadId || typeof body !== "string" || !body.trim() || !replyMessageId || !t || isNaN(t.getTime()) || !statsId) {
     throw new Error("reply_payload_incomplete");
   }
-  return { lead_id: Number(leadId), email_stats_id: String(statsId), email_body: body, reply_message_id: String(replyMessageId), reply_email_time: t.toISOString() };
+  // The lead is already identified by email_stats_id; Smartlead rejects lead_id in this body.
+  return { email_stats_id: String(statsId), email_body: body, reply_message_id: String(replyMessageId), reply_email_time: t.toISOString() };
 }
 
 export const trackingFlags = (track: string[] | null | undefined) => ({
