@@ -26,4 +26,11 @@ describe("spreadsheet import", () => {
     const p = prepareRows([["Journalist", "Outlet", "Country", "Continent"], ["Jane Doe", "The Times", "UK", "Europe"]], m, { requireEmail: false });
     expect(p.rows[0]).toMatchObject({ name: "Jane Doe", organisation: "The Times", country: "UK", continent: "Europe" });
   });
+
+  it("retains CRM rows with no company or job title without fabricating details", () => {
+    const grid = [["Email", "Company Name", "Title"], ["person@example.invalid", "", ""]];
+    const p = prepareRows(grid, autoMap(grid[0], CRM_FIELDS), { requireEmail: true });
+    expect(p.rows).toEqual([{ email: "person@example.invalid", company: "", role: "" }]);
+    expect(p.invalidEmail).toBe(0);
+  });
 });

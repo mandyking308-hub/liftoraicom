@@ -1,5 +1,11 @@
 # Roadmap
 
+## CRM upload recovery — 4 Dec 2026
+- [x] Correct blank name/company/job-title handling without changing eligibility or campaign state; partial-upload results no longer claim completion.
+- [x] Twelve isolated database/parser tests passed; live function correction confirmed and signed-in upload/save/reload/readback verified; build OK.
+- [x] Attached CSV: 2,500 rows, 2,482 distinct email-bearing contacts saved; 18 missing-email rows skipped without inventing addresses.
+- [x] Founder-approved CRM-only Education upload finished: 2,482 new contacts, all tagged Education, zero campaign lead mappings; CRM total now 7,121. No provider mutations or emails.
+
 ## Desktop/mobile reply-link verification — 27 Nov 2026
 - [x] Test both visible reply names, exact CRM records, return links and both conversation windows on desktop and mobile.
 - [x] Corrected read-only sales and continuity lookups that requested unavailable fields; both records and conversations passed again on desktop/mobile with no failed CRM data requests, no overflow and 11 focused tests passing.

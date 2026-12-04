@@ -22,6 +22,7 @@ export default function SpreadsheetImportDialog({
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const header = grid?.[0] ?? [];
   const prepared = useMemo(() => {
@@ -30,7 +31,7 @@ export default function SpreadsheetImportDialog({
     return prepareRows(grid, mapping, { requireEmail });
   }, [grid, mapping, requireEmail]);
 
-  const reset = () => { setGrid(null); setFileName(""); setMapping({}); setResult(null); setProgress(0); };
+  const reset = () => { setGrid(null); setFileName(""); setMapping({}); setResult(null); setSaveError(null); setProgress(0); };
 
   async function onFile(f: File | undefined) {
     if (!f) return;
@@ -44,7 +45,7 @@ export default function SpreadsheetImportDialog({
 
   async function save() {
     if (!prepared) return;
-    setSaving(true); setProgress(0);
+    setSaving(true); setProgress(0); setSaveError(null);
     const total: Result = {};
     try {
       for (let i = 0; i < prepared.rows.length; i += IMPORT_CHUNK) {
@@ -54,6 +55,7 @@ export default function SpreadsheetImportDialog({
       }
       setResult(total); onDone();
     } catch (e) {
+      setSaveError((e as Error).message);
       toast.error(`Stopped part-way: ${(e as Error).message}. Saved rows are kept; uploading again will not duplicate them.`);
       setResult(total); onDone();
     } finally { setSaving(false); }
@@ -68,7 +70,8 @@ export default function SpreadsheetImportDialog({
         <DialogHeader><DialogTitle>{title}</DialogTitle></DialogHeader>
         {result ? (
           <div className="space-y-3">
-            <p className="font-medium">Done. Here's what happened:</p>
+            <p className="font-medium">{saveError ? "Upload stopped. These totals include saved batches only." : "Done. Here's what happened:"}</p>
+            {saveError && <p className="text-sm text-destructive">{saveError}</p>}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {Object.entries(resultLabels).map(([k, label]) => (
                 <div key={k} className="rounded-lg border p-3"><div className="text-2xl font-bold">{(result[k] ?? 0).toLocaleString("en-GB")}</div><div className="text-sm text-muted-foreground">{label}</div></div>

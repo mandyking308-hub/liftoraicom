@@ -421,6 +421,13 @@
       "when": 1796325951869,
       "tag": "0059_website_enquiries_inbox",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796367960252,
+      "tag": "0060_crm_import_blank_required_text",
+      "breakpoints": true
     }
   ]
 }
