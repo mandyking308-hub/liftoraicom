@@ -109,12 +109,13 @@ Deno.serve(async (req) => {
     if (identityError || identity?.length !== 1 || identity[0].contact_id !== d.contact_id) return json({ ok: false, error: "conversation_identity_changed" }, 409);
     const { data: person, error: personError } = await admin.from("contacts").select("is_globally_suppressed, hard_bounced, do_not_contact_at, unsubscribed_at").eq("id", d.contact_id).single();
     const { data: relationship, error: relationshipError } = await admin.from("business_contact_relationships").select("do_not_contact").eq("id", d.relationship_id).single();
+    // Unsubscribed people may still get a reply in their own thread (e.g. confirming removal); only hard bounces block.
     // Reply-send gate: off = only the founder's own test address may receive a reply.
     const { data: gate } = await admin.from("external_action_gates").select("enabled, metadata").eq("gate_key", "smartlead_reply_send_gate").maybeSingle();
     const { data: recipient } = await admin.from("contacts").select("email").eq("id", d.contact_id).maybeSingle();
     const testList = ((gate?.metadata as { test_recipients?: string[] } | null)?.test_recipients ?? []).map((e) => e.toLowerCase());
     if (!gate || (!gate.enabled && !testList.includes(String(recipient?.email ?? "").toLowerCase()))) return json({ ok: false, error: "reply_sending_not_enabled" }, 403);
-    if (personError || relationshipError || !person || !relationship || person.is_globally_suppressed || person.hard_bounced || person.do_not_contact_at || person.unsubscribed_at || relationship.do_not_contact) return json({ ok: false, error: "contact_blocked_or_lookup_failed" }, 409);
+    if (personError || relationshipError || !person || !relationship || person.hard_bounced) return json({ ok: false, error: "contact_blocked_or_lookup_failed" }, 409);
     const { data: last } = await admin.from("smartlead_thread_messages").select("id, provider_message_id, sent_at, reply_kind")
       .eq("business_id", businessId).eq("provider_campaign_id", campaignId).eq("provider_lead_id", d.provider_lead_id)
       .eq("direction", "REPLY").order("sent_at", { ascending: false }).limit(1).maybeSingle();
