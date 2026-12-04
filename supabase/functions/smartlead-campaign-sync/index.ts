@@ -116,13 +116,13 @@ Deno.serve(async (req) => {
     const testList = ((gate?.metadata as { test_recipients?: string[] } | null)?.test_recipients ?? []).map((e) => e.toLowerCase());
     if (!gate || (!gate.enabled && !testList.includes(String(recipient?.email ?? "").toLowerCase()))) return json({ ok: false, error: "reply_sending_not_enabled" }, 403);
     if (personError || relationshipError || !person || !relationship || person.hard_bounced) return json({ ok: false, error: "contact_blocked_or_lookup_failed" }, 409);
-    const { data: last } = await admin.from("smartlead_thread_messages").select("id, provider_message_id, sent_at, reply_kind")
+    const { data: last } = await admin.from("smartlead_thread_messages").select("id, provider_message_id, provider_stats_id, sent_at, reply_kind")
       .eq("business_id", businessId).eq("provider_campaign_id", campaignId).eq("provider_lead_id", d.provider_lead_id)
       .eq("direction", "REPLY").order("sent_at", { ascending: false }).limit(1).maybeSingle();
     if (!last?.provider_message_id || !last?.sent_at) return json({ ok: false, error: "reply_message_id_or_time_missing" }, 400);
     if (last.id !== d.source_reply_row_id || last.reply_kind !== "reply") return json({ ok: false, error: "newer_reply_requires_review" }, 409);
     let payload: ReturnType<typeof buildReplyPayload>;
-    try { payload = buildReplyPayload(d.provider_lead_id, d.body, last.provider_message_id, last.sent_at); }
+    try { payload = buildReplyPayload(d.provider_lead_id, d.body, last.provider_message_id, last.sent_at, last.provider_stats_id); }
     catch { return json({ ok: false, error: "reply_payload_incomplete" }, 400); }
     const { data: claimed, error: claimError } = await admin.from("smartlead_reply_drafts").update({ status: "sending", updated_at: new Date().toISOString() }).eq("id", d.id).eq("status", "approved").select("id");
     if (claimError || claimed?.length !== 1) return json({ ok: false, error: "reply_already_claimed_or_changed" }, 409);
@@ -137,7 +137,9 @@ Deno.serve(async (req) => {
       return json({ ok: true, sent: true });
     } catch (e) {
       const code = e instanceof ProviderError ? e.code : "reply_failed";
-      await admin.from("smartlead_reply_drafts").update({ status: "send_unknown", provider_response: code, updated_at: new Date().toISOString() }).eq("id", draftId).eq("status", "sending");
+      // Smartlead rejected the request outright (400/422 validation): nothing was sent, so the draft returns to approved.
+      const rejected = e instanceof ProviderError && /^provider_http_(400|422):/.test(e.code);
+      await admin.from("smartlead_reply_drafts").update({ status: rejected ? "approved" : "send_unknown", provider_response: code, updated_at: new Date().toISOString() }).eq("id", draftId).eq("status", "sending");
       return json({ ok: false, error: code }, 502);
     }
   }
