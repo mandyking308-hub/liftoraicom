@@ -442,6 +442,20 @@
       "when": 1796375536486,
       "tag": "0062_crm_campaign_email_lookup_index",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796379157337,
+      "tag": "0063_smartlead_holiday_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796379174039,
+      "tag": "0064_holiday_guard_hide_token",
+      "breakpoints": true
     }
   ]
 }

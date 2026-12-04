@@ -58052,6 +58052,40 @@ export type Database = {
         }
         Relationships: []
       }
+      smartlead_holiday_guard: {
+        Row: {
+          enabled: boolean
+          last_checked_at: string | null
+          last_result: Json | null
+          paused_at: string | null
+          paused_by_guard: boolean
+          provider_campaign_id: string
+          resumed_at: string | null
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          last_checked_at?: string | null
+          last_result?: Json | null
+          paused_at?: string | null
+          paused_by_guard?: boolean
+          provider_campaign_id: string
+          resumed_at?: string | null
+          token?: string
+        }
+        Update: {
+          enabled?: boolean
+          last_checked_at?: string | null
+          last_result?: Json | null
+          paused_at?: string | null
+          paused_by_guard?: boolean
+          provider_campaign_id?: string
+          resumed_at?: string | null
+          token?: string
+        }
+        Relationships: []
+      }
       smartlead_lead_snapshots: {
         Row: {
           business_id: string

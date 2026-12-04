@@ -1,0 +1,2 @@
+revoke select on public.smartlead_holiday_guard from authenticated;
+grant select (provider_campaign_id, enabled, paused_by_guard, paused_at, resumed_at, last_checked_at, last_result) on public.smartlead_holiday_guard to authenticated;
