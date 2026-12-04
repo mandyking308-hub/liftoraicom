@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS smartlead_lead_snapshots_active_email_lower_idx ON public.smartlead_lead_snapshots (lower(email), provider_campaign_id) WHERE removed_from_provider_at IS NULL;

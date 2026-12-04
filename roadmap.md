@@ -1,5 +1,10 @@
 # Roadmap
 
+## Older Apollo CRM review — 4 Dec 2026
+- [x] Archived the exact 38 approved non-campaign contacts with dated tags, preserving all history and suppression evidence; all 911 older Apollo Education contacts retained and unblocked. Live active CRM: 9,073 total, 8,162 in campaigns, 911 outside.
+- [x] Replaced misleading usable/held-back wording with recorded verification and contact-block facts; Review Education contacts and /founder/crm?review=apollo show all 911 without adding anyone or changing verification evidence.
+- [x] Fixed the reproduced CRM outside-campaign statement timeout with a partial lower-email snapshot index (0062); signed-in desktop/mobile list, person record, pagination and review button verified, no overflow or runtime errors. Sixteen focused tests passed; build OK. Publishing and campaign additions remain the founder's decision.
+
 ## Campaign reassurance and screenshot check — 4 Dec 2026
 - [x] Fresh authenticated Smartlead readback at 08:46 UTC confirms 8,163 members, ACTIVE, all 6,553 unique emails in five files present (zero missing), 5,591 not started, 3,554 sent; read-only check confirms 179 connected GSM senders, four steps, weekdays 10:00–17:00 Europe/London, 316 new people/day and stop-on-reply. No additions/restarts/settings changes.
 - [x] Screenshot is CRM, not email budget/status: 8,162 excludes one internal campaign contact; usable remains verified-only, not the founder-approved uncertainty audience. Fresh CRM 9,111 includes one labelled enquiry connection test. Published 08:42 UTC, no unpublished app changes before this task. Existing hourly sync and daily quarterly worker active; quarterly plan active/auto-start, next Feb 24. Counts/status read in CRM summary/search, campaign sync/dashboard/calendar and quarterly worker; known projected-calendar and capacity discrepancies are outside this verification-only request.
