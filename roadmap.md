@@ -1,5 +1,9 @@
 # Roadmap
 
+## Complete approved Education campaign additions — 4 Dec 2026
+- [x] Rechecked both CSVs and added 1,966 verified, explicitly Not Catch-all Education contacts to existing campaign 4664652. Corrected earlier 1,994 estimate: 28 further rows lack catch-all clearance (27 blank, one Catch-all); three Extrapolated contacts remain held. No override of standing eligibility.
+- [x] Smartlead sync confirmed all 1,966 exact CRM IDs are present, total 7,601, ACTIVE; Email outreach displays 7,601. No restart, sequence/sender changes or duplicate memberships. Remaining 31 source contacts held under existing rules, not a pending approved add.
+
 ## Additional Education CSV — 4 Dec 2026
 - [x] Imported apollo-contacts-export_25.csv into CRM only: 1,515 new Education contacts; one repeated email and 14 missing-email rows skipped.
 - [x] Signed-in upload → save → reload → readback verified all 1,515 unique Education contacts, zero campaign mappings before/after; CRM total 8,636. No emails or provider changes; build OK.
