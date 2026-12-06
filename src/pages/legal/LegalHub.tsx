@@ -17,7 +17,7 @@ const LegalCard = ({ title, to }: LegalCardProps) => (
         <FileText className="h-5 w-5 text-muted-foreground shrink-0" />
         <div>
           <h3 className="font-medium text-foreground">{title}</h3>
-          <p className="text-sm text-muted-foreground mt-1">Document coming soon.</p>
+          <p className="text-sm text-muted-foreground mt-1">Read the current document.</p>
         </div>
       </CardContent>
     </Card>

@@ -307,7 +307,7 @@ export default function EmailOutreach() {
         {/* Replies */}
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><MessageSquare className="h-5 w-5 text-primary" />Latest replies</CardTitle>
-            {d && d.replies.some((r) => r.status === "needs_reply") && <p className="text-sm font-semibold text-[hsl(var(--tone-red))]">{d.replies.filter((r) => r.status === "needs_reply").length} need reply</p>}
+            {d && d.replies.some((r) => r.status === "needs_reply") && <p className="tone-rose text-sm font-semibold text-[hsl(var(--tone))]">{d.replies.filter((r) => r.status === "needs_reply").length} need reply</p>}
           </CardHeader>
           <CardContent>
             {!d ? "Loading…" : d.replies.length === 0 ? <p className="text-sm text-muted-foreground">No replies yet.</p> : (

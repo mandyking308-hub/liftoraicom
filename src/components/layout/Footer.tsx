@@ -51,6 +51,7 @@ const Footer = () => (
           <div className="flex flex-col gap-3">
             <Link to="/legal" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Legal Hub</Link>
             <Link to="/legal/privacy-policy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link to="/legal/cookie-policy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Cookie Policy</Link>
             <Link to="/legal/terms-of-service" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms of Service</Link>
           </div>
         </div>

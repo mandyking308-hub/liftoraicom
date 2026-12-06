@@ -120,7 +120,7 @@ export default function WebsiteEnquiriesPanel({ businessNames }: { businessNames
                 <Badge key={b} variant="secondary">{businessNames[b] ?? "Business"}: {n}</Badge>))}</div>
             )}
             {(q.data?.rows ?? []).some((r) => r.status === "needs_reply") && (
-              <p className="text-sm font-semibold text-[hsl(var(--tone-red))]">{(q.data?.rows ?? []).filter((r) => r.status === "needs_reply").length} need reply</p>
+              <p className="tone-rose text-sm font-semibold text-[hsl(var(--tone))]">{(q.data?.rows ?? []).filter((r) => r.status === "needs_reply").length} need reply</p>
             )}
             {(q.data?.rows ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No website enquiries received in Liftor.</p> : (
               <ul className="divide-y divide-border text-sm">{(q.data?.rows ?? []).map((r) => (

@@ -3,247 +3,141 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SEOHead from "@/components/SEOHead";
 
-const PrivacyPolicy = () => {
-  const today = new Date().toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+const sectionClass = "space-y-[18px]";
+const textClass = "text-foreground";
+const listClass = "list-disc pl-6 space-y-2 text-foreground";
 
-  return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <SEOHead title="Privacy policy | Liftor AI" description="How Liftor AI collects, processes, and safeguards personal and client data." />
-      <Navbar />
-      <main className="flex-1 pt-[72px] pb-[88px]">
-        <div className="mx-auto max-w-[900px] px-6" style={{ lineHeight: 1.6 }}>
-          {/* Header */}
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-            Liftor Privacy Policy
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">Last Updated: {today}</p>
+const PrivacyPolicy = () => (
+  <div className="min-h-screen flex flex-col bg-background">
+    <SEOHead title="Privacy policy | Liftor AI" description="How Liftor AI collects, uses, shares and protects website visitor, customer, platform and business-contact information." />
+    <Navbar />
+    <main className="flex-1 pt-[72px] pb-[88px]">
+      <div className="mx-auto max-w-[900px] px-6" style={{ lineHeight: 1.6 }}>
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-foreground">Liftor Privacy Policy</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Last updated: 6 December 2026</p>
 
-          <div className="mt-[44px] space-y-[44px]">
-            {/* Introduction */}
-            <section className="space-y-[18px] text-foreground">
-              <p>
-                Liftor AI ("Liftor", "we", "our", or "us") operates a global artificial intelligence infrastructure platform designed to enable organisations to build, deploy, and manage automation systems, AI agents, and digital workflows.
-              </p>
-              <p>
-                This Privacy Policy explains how we collect, use, process, store, and protect information when you access or use the Liftor platform, website, applications, or services (collectively, the "Platform").
-              </p>
-              <p>
-                Liftor AI is operated by Global Solutions Management LLC, a company organised in the State of Delaware, United States.
-              </p>
-              <p>
-                By using the Liftor platform, you acknowledge and agree to the data practices described in this Privacy Policy.
-              </p>
-            </section>
+        <div className="mt-[44px] space-y-[44px]">
+          <section className={`${sectionClass} ${textClass}`}>
+            <p>This policy explains how Global Solutions Management LLC, a Delaware, United States company operating Liftor AI ("Liftor", "we", "us"), handles personal information.</p>
+            <p>It applies to our public website, project and partner enquiries, customer accounts, the Liftor platform, support correspondence and our business-development activities. A customer's own contract and Data Processing Agreement may add terms for data we process on that customer's behalf.</p>
+            <p>This is a privacy notice, not a contract. Using the website does not by itself mean you accept every processing activity described here.</p>
+          </section>
 
-            {/* Section 1 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">1. Information We Collect</h2>
-              <p className="text-foreground">
-                We may collect several categories of information from users of the Liftor platform, including:
-              </p>
-              <ul className="list-disc pl-6 space-y-2 text-foreground">
-                <li>account registration information such as name, email address, and organisation details</li>
-                <li>user authentication and login information</li>
-                <li>system usage data and platform interaction data</li>
-                <li>automation configuration data and workflow inputs</li>
-                <li>AI interaction data submitted through platform tools</li>
-                <li>system diagnostics, logs, and monitoring information</li>
-                <li>billing, payment, and subscription information</li>
-                <li>communications submitted through support or platform messaging systems</li>
-              </ul>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">1. Information we collect and where it comes from</h2>
+            <p className={textClass}>The information depends on how you interact with us:</p>
+            <ul className={listClass}>
+              <li><strong>Website and enquiry information:</strong> pages visited, referral source, approximate country, browser, operating system, device type, visit duration, page speed, errors, clicks, and the details you enter into project, proposal or partner forms.</li>
+              <li><strong>Contact and account information:</strong> name, work email, organisation, role, login details, preferences and correspondence.</li>
+              <li><strong>Customer and platform information:</strong> workflow configuration, files or text you choose to submit, AI prompts and outputs, operational records, diagnostics and audit logs.</li>
+              <li><strong>Transaction information:</strong> invoices, subscription status and payment records. Payment card details are handled by the payment provider shown at checkout rather than directly by our website forms.</li>
+              <li><strong>Business-contact information:</strong> professional contact details and organisation information obtained from you, our customers, public business sources or business-data providers such as Apollo.</li>
+            </ul>
+            <p className={textClass}>Please do not put passwords, payment-card details, medical records, children's records or other sensitive information into public forms or ordinary email.</p>
+          </section>
 
-            {/* Section 2 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">2. How We Use Information</h2>
-              <p className="text-foreground">
-                Liftor uses collected information for the following purposes:
-              </p>
-              <ul className="list-disc pl-6 space-y-2 text-foreground">
-                <li>to operate and maintain the Liftor platform</li>
-                <li>to provide AI automation and workflow services</li>
-                <li>to manage user accounts and organisational environments</li>
-                <li>to monitor platform performance and system reliability</li>
-                <li>to improve platform features and automation capabilities</li>
-                <li>to provide customer support and technical assistance</li>
-                <li>to maintain platform security and detect misuse</li>
-                <li>to comply with applicable legal obligations</li>
-              </ul>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">2. How we use information</h2>
+            <ul className={listClass}>
+              <li>to answer enquiries, prepare requested proposals and manage potential or existing customer relationships;</li>
+              <li>to provide, secure, maintain and improve the platform and our engineering services;</li>
+              <li>to authenticate users, enforce permissions and keep reliable security and audit records;</li>
+              <li>to generate AI-assisted outputs that you or an authorised user request;</li>
+              <li>to manage billing, contracts, support, complaints and legal obligations;</li>
+              <li>to conduct relevant business-to-business introductions and manage opt-outs and suppression records;</li>
+              <li>to understand website performance and which pages and links visitors use.</li>
+            </ul>
+          </section>
 
-            {/* Section 3 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">3. AI and Automation Data Processing</h2>
-              <p className="text-foreground">
-                Liftor provides systems that enable organisations to deploy automation workflows and artificial intelligence tools.
-              </p>
-              <p className="text-foreground">
-                Data submitted to the platform may be processed by AI systems and automation engines to execute tasks, generate outputs, and optimise workflows.
-              </p>
-              <p className="text-foreground">
-                Users remain responsible for ensuring they have appropriate legal rights and permissions to submit any data processed by the Liftor platform.
-              </p>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">3. Website analytics and clicks</h2>
+            <p className={textClass}>Lovable's analytics uses no cookies, stores nothing on your device, doesn't keep IP addresses and doesn't identify visitors. It cannot recognise a returning visitor; each visit counts independently.</p>
+            <p className={textClass}>Lovable collects this data for us. <a href="https://lovable.dev/privacy" target="_blank" rel="noreferrer" className="text-primary hover:underline">Lovable's privacy policy</a> explains how it handles it.</p>
+            <p className={textClass}>It records the pages visited, where visitors came from, their country, browser, operating system and device type, how long they stay, how fast pages load, errors, and which buttons and links they click.</p>
+            <p className={textClass}>We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal.</p>
+            <p className={textClass}>We count basic visit statistics for every visitor: pages visited, time on page, page speed and errors. This uses no cookies and doesn't identify you.</p>
+            <p className={textClass}>Detailed analytics data is kept for 90 days. Daily summaries of visit and page-view counts, pages seen and referral sources are kept for one year.</p>
+          </section>
 
-            {/* Section 4 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">4. Enterprise and Organisational Accounts</h2>
-              <p className="text-foreground">
-                Many Liftor users access the platform on behalf of organisations.
-              </p>
-              <p className="text-foreground">
-                Where accounts are created under an organisational domain or enterprise environment, the organisation may control administrative access to platform data associated with its users.
-              </p>
-              <p className="text-foreground">
-                Organisational administrators may be able to manage user access and review data generated within the organisation's platform environment.
-              </p>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">4. Cookies and similar technologies</h2>
+            <p className={textClass}>Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</p>
+            <p className={textClass}>If you sign in to a Liftor account, the authentication service sets the cookies needed to keep you signed in and protect the session. Lovable's visitor analytics does not use analytics cookies.</p>
+            <p className={textClass}>Read our <Link to="/legal/cookie-policy" className="text-primary hover:underline">Cookie Policy</Link> for the details.</p>
+          </section>
 
-            {/* Section 5 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">5. Data Storage and Security</h2>
-              <p className="text-foreground">
-                Liftor implements technical and organisational measures designed to protect information against unauthorised access, loss, misuse, or alteration.
-              </p>
-              <p className="text-foreground">Security measures may include:</p>
-              <ul className="list-disc pl-6 space-y-2 text-foreground">
-                <li>encrypted communications</li>
-                <li>infrastructure security controls</li>
-                <li>authentication systems</li>
-                <li>monitoring and logging systems</li>
-                <li>access management controls</li>
-              </ul>
-              <p className="text-foreground">
-                No system can guarantee absolute security, but we continuously monitor and improve platform protections.
-              </p>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">5. AI and automation</h2>
+            <p className={textClass}>When you request an AI proposal or an authorised user uses an AI feature, the relevant submitted text and instructions are processed through Lovable's AI infrastructure and the selected model provider to produce the requested result. We use the output to provide the requested service and keep appropriate operational and audit records.</p>
+            <p className={textClass}>AI output can be wrong or incomplete. Proposals, estimates and suggested actions require human review before they become commitments. Sensitive or confidential information should only be submitted where you have the right to do so and the relevant service is intended for it.</p>
+          </section>
 
-            {/* Section 6 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">6. Data Sharing</h2>
-              <p className="text-foreground">Liftor does not sell personal information.</p>
-              <p className="text-foreground">
-                Information may be shared only in limited circumstances including:
-              </p>
-              <ul className="list-disc pl-6 space-y-2 text-foreground">
-                <li>with infrastructure providers supporting the platform</li>
-                <li>with service providers performing operational functions</li>
-                <li>when required by law, regulation, or legal process</li>
-                <li>to protect the rights, security, or safety of Liftor, its users, or the public</li>
-              </ul>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">6. Who receives information</h2>
+            <p className={textClass}>We do not sell personal information. We share only what is needed with providers supporting the relevant activity, including:</p>
+            <ul className={listClass}>
+              <li><strong>Lovable:</strong> website hosting, visitor analytics, cloud database, authentication, storage and server-side functions;</li>
+              <li><strong>AI model providers through Lovable:</strong> requested proposal, drafting and automation processing;</li>
+              <li><strong>Google Fonts:</strong> delivery of website typefaces, which requires your browser to request the font files;</li>
+              <li><strong>Smartlead and mailbox providers:</strong> business-email delivery, replies, bounce and unsubscribe handling where used;</li>
+              <li><strong>Apollo:</strong> business-contact research and source information where used;</li>
+              <li><strong>Winnr:</strong> business-mailbox health and warm-up information where used;</li>
+              <li>professional advisers, authorities or other recipients where legally required or necessary to protect rights, security and safety.</li>
+            </ul>
+            <p className={textClass}>Customer data is separated by organisation and role. Research or contact information is not automatically authorised for marketing or campaign use.</p>
+          </section>
 
-            {/* Section 7 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">7. Data Retention</h2>
-              <p className="text-foreground">
-                Liftor retains personal data only for as long as necessary to operate the platform, comply with legal obligations, resolve disputes, and enforce agreements.
-              </p>
-              <p className="text-foreground">
-                Retention periods may vary depending on the type of information involved and applicable legal requirements.
-              </p>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">7. Legal grounds</h2>
+            <p className={textClass}>Where UK GDPR, EU GDPR or similar rules apply, we rely on one or more of: performing a contract or taking requested steps before one; legitimate interests in operating, securing and developing our business and making relevant business-to-business contact; compliance with legal obligations; and consent where required.</p>
+            <p className={textClass}>You can object to processing based on legitimate interests and withdraw consent where consent is the basis. A business-email opt-out stops further campaign messages, although we may keep a minimal suppression record so the request continues to be respected.</p>
+          </section>
 
-            {/* Section 8 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">8. International Data Transfers</h2>
-              <p className="text-foreground">
-                Liftor operates globally. Information collected through the platform may be processed or stored in jurisdictions outside the user's country of residence.
-              </p>
-              <p className="text-foreground">
-                Where required by applicable law, appropriate safeguards will be implemented to support lawful international data transfers.
-              </p>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">8. Retention</h2>
+            <p className={textClass}>We keep information only while needed for the purpose collected, our contractual relationship, security, dispute resolution and legal obligations. Periods vary by record type. Enquiries that do not become customers may be retained for follow-up and relationship records; campaign suppression and audit evidence may be retained longer to prevent repeated contact and demonstrate what happened.</p>
+            <p className={textClass}>Website analytics has the specific periods in section 3. When information is no longer required, we delete, anonymise or securely archive it according to the applicable record and legal requirements.</p>
+          </section>
 
-            {/* Section 9 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">9. Legal Basis for Processing</h2>
-              <p className="text-foreground">
-                Where applicable under data protection laws such as the General Data Protection Regulation (GDPR) and UK GDPR, Liftor processes personal data based on the following legal grounds:
-              </p>
-              <ul className="list-disc pl-6 space-y-2 text-foreground">
-                <li>performance of contractual obligations</li>
-                <li>legitimate interests in operating and improving the platform</li>
-                <li>compliance with legal obligations</li>
-                <li>user consent where required by law</li>
-              </ul>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">9. International processing</h2>
+            <p className={textClass}>Liftor and its providers operate internationally, so information may be processed outside your country. Where required, we use appropriate contractual, technical and organisational safeguards for international transfers.</p>
+          </section>
 
-            {/* Section 10 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">10. User Rights</h2>
-              <p className="text-foreground">
-                Depending on your jurisdiction, you may have rights regarding your personal data including:
-              </p>
-              <ul className="list-disc pl-6 space-y-2 text-foreground">
-                <li>access to personal information</li>
-                <li>correction of inaccurate data</li>
-                <li>deletion of personal data</li>
-                <li>restriction of processing</li>
-                <li>data portability</li>
-              </ul>
-              <p className="text-foreground">
-                Requests may be submitted through platform support channels.
-              </p>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">10. Security</h2>
+            <p className={textClass}>We use measures including encrypted connections, authenticated access, role-based permissions, tenant boundaries, monitoring and audit records. No online service can guarantee absolute security. You are responsible for protecting your own credentials and reporting suspected misuse.</p>
+          </section>
 
-            {/* Section 11 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">11. Cookies and Tracking Technologies</h2>
-              <p className="text-foreground">
-                Liftor may use cookies and similar technologies to support platform functionality, improve user experience, and analyse system usage.
-              </p>
-              <p className="text-foreground">
-                Further details are provided in the Liftor Cookie Policy.
-              </p>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">11. Your rights and choices</h2>
+            <p className={textClass}>Depending on where you live, you may have rights to access, correct, delete, restrict or object to processing, obtain a portable copy, withdraw consent and complain to a data-protection authority. We may need to verify your identity and authority before completing a request.</p>
+            <p className={textClass}>For a Liftor privacy request, contact <a href="mailto:contact@global-solutions-management.com?subject=Liftor%20privacy%20request" className="text-primary hover:underline">contact@global-solutions-management.com</a> with "Liftor privacy request" in the subject. Do not include sensitive documents in your first message.</p>
+            <p className={textClass}>For Kindnesss personal-data requests, use <a href="https://joinkindnesss.com/privacy-request" target="_blank" rel="noreferrer" className="text-primary hover:underline">joinkindnesss.com/privacy-request</a> so the request reaches the correct service.</p>
+          </section>
 
-            {/* Section 12 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">12. Children's Data</h2>
-              <p className="text-foreground">
-                Liftor services are not intended for children under the age required to provide legal consent under applicable law.
-              </p>
-              <p className="text-foreground">We do not knowingly collect personal data from children.</p>
-              <p className="text-foreground">If such information is identified, it will be removed.</p>
-            </section>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">12. Children's information</h2>
+            <p className={textClass}>The public Liftor website and business platform are not intended for children. Do not submit children's records to Liftor business forms. Separate services that work with families or schools have their own privacy information and request routes.</p>
+          </section>
 
-            {/* Section 13 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">13. Changes to This Privacy Policy</h2>
-              <p className="text-foreground">Liftor may update this Privacy Policy periodically.</p>
-              <p className="text-foreground">
-                When changes are made, the "Last Updated" date at the top of this document will be revised.
-              </p>
-              <p className="text-foreground">
-                Continued use of the platform after updates constitutes acceptance of the revised policy.
-              </p>
-            </section>
-
-            {/* Section 14 */}
-            <section className="space-y-[18px]">
-              <h2 className="text-2xl font-semibold text-foreground">14. Contact</h2>
-              <p className="text-foreground">
-                Questions regarding this Privacy Policy may be directed through the Liftor platform or official support channels.
-              </p>
-            </section>
-          </div>
-
-          {/* Footer Navigation */}
-          <div className="mt-12 pt-8 border-t border-border flex flex-wrap gap-6 text-sm">
-            <Link to="/legal" className="text-primary hover:underline">Legal Hub</Link>
-            <Link to="/legal/terms-of-service" className="text-primary hover:underline">Terms of Service</Link>
-            <Link to="/legal/cookie-policy" className="text-primary hover:underline">Cookie Policy</Link>
-          </div>
+          <section className={sectionClass}>
+            <h2 className="text-2xl font-semibold text-foreground">13. Changes and contact</h2>
+            <p className={textClass}>We may update this notice when our services, providers or legal obligations change. The date above shows the current version; material changes will be presented where appropriate.</p>
+            <p className={textClass}>Questions can be sent to <a href="mailto:contact@global-solutions-management.com?subject=Liftor%20privacy" className="text-primary hover:underline">contact@global-solutions-management.com</a>. Our legal hub also links to the related terms, security and data-processing documents.</p>
+          </section>
         </div>
-      </main>
-      <Footer />
-    </div>
-  );
-};
+
+        <div className="mt-12 pt-8 border-t border-border flex flex-wrap gap-6 text-sm">
+          <Link to="/legal" className="text-primary hover:underline">Legal Hub</Link>
+          <Link to="/legal/terms-of-service" className="text-primary hover:underline">Terms of Service</Link>
+          <Link to="/legal/cookie-policy" className="text-primary hover:underline">Cookie Policy</Link>
+          <Link to="/legal/data-processing-agreement" className="text-primary hover:underline">Data Processing Agreement</Link>
+        </div>
+      </div>
+    </main>
+    <Footer />
+  </div>
+);
 
 export default PrivacyPolicy;

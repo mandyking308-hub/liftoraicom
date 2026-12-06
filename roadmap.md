@@ -1,5 +1,14 @@
 # Roadmap
 
+## Reply colours, enquiry reconciliation and 9 December timing — 6 Dec 2026
+- [x] Made Needs reply, Draft waiting, Replied and Closed clearly coloured in both reply boxes; verified signed-in desktop/mobile, seven red Needs reply labels, no overflow or runtime errors; seven focused status tests pass.
+- [x] Reconciled Kindnesss's eight source-open enquiries against one retained Liftor enquiry: six total signed deliveries are recorded, five were intentionally cleared tests and one remains; two source-open enquiries have never reached Liftor. No test data restored.
+- [ ] Kindnesss must identify whether the two undelivered source enquiries are real or tests, requeue only real ones, and close the five cleared tests on the source side; Liftor's aggregate feed contains counts, not their private source records.
+- [ ] Christmas timing remains under discussion; founder chose no schedule change yet. January follow-ups are being considered because schools close around 10 December. Existing schedule unchanged; any pause/resume needs a later explicit choice.
+- [ ] Dodo: founder to create three shared codes (10%, 20%, 50%) and clarify the requested 14-day free usage; no codes invented.
+- [x] Strengthened privacy/cookie notices with actual visitor analytics, click tracking, hosting/sign-in storage, providers, rights and retention; fixed dates instead of daily-changing dates, added footer Cookie Policy and removed misleading legal-hub coming-soon labels. All 11 legal pages verified with no placeholders or runtime errors.
+- [x] Fixed Project Discovery false-success form using the existing validated public proposal service; added contact details, privacy guidance, failure state and a real saved reference. Signed-out end-to-end submission returned HTTP 200, stored submitted/new_inquiry/matched, and the exact test proposal was removed after verification.
+
 ## Approved older Apollo campaign addition — 4 Dec 2026
 - [x] Applied exact business/campaign-scoped founder risk acceptance to the reviewed 911 older Apollo contacts; original source, unknown verification, legitimate-interest and outreach evidence unchanged. Shared evaluator accepts this source only for canonical Kindnesss campaign 4664652 with durable approval; 24 focused tests pass.
 - [x] Added all 911 through five authenticated bounded requests (200/200/200/200/111), no retry/restart; sync confirmed 9,074 distinct provider members, ACTIVE, zero new mismatches and zero missing among 9,073 active CRM Education contacts. All 6,553 unique emails across all five uploaded files present, no duplicate provider emails; all 911 have campaign journey entries.

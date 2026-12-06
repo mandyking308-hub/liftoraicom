@@ -3,12 +3,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { STATUS_LABEL, STATUS_TONE, type ConversationStatus } from "@/lib/conversationStatus";
+import { STATUS_LABEL, type ConversationStatus } from "@/lib/conversationStatus";
+
+const STATUS_BADGE_CLASS: Record<ConversationStatus, string> = {
+  needs_reply: "tone-rose border-[hsl(var(--tone)/0.35)] bg-[hsl(var(--tone)/0.16)] text-[hsl(var(--tone))]",
+  draft_waiting: "tone-amber border-[hsl(var(--tone)/0.35)] bg-[hsl(var(--tone)/0.16)] text-[hsl(var(--tone))]",
+  replied: "tone-green border-[hsl(var(--tone)/0.35)] bg-[hsl(var(--tone)/0.16)] text-[hsl(var(--tone))]",
+  closed: "border-border bg-muted text-muted-foreground",
+};
 
 export function StatusBadge({ status }: { status: ConversationStatus }) {
-  const tone = STATUS_TONE[status];
-  const cls = tone === "grey" ? "bg-muted text-muted-foreground" : `bg-[hsl(var(--tone-${tone})/0.15)] text-[hsl(var(--tone-${tone}))]`;
-  return <Badge variant="outline" className={`border-0 ${cls}`}>{STATUS_LABEL[status]}</Badge>;
+  return <Badge variant="outline" className={STATUS_BADGE_CLASS[status]}>{STATUS_LABEL[status]}</Badge>;
 }
 
 export type ConversationSource = {
