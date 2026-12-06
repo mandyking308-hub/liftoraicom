@@ -1,5 +1,12 @@
 # Roadmap
 
+## Kindnesss conversion, privacy and trial review — 6 Dec 2026
+- [x] Inspected the public Kindnesss website, navigation, page content and links without changing it: 37 pages loaded, 67 internal links returned HTTP 200, no page runtime errors.
+- [x] Tested the demo, contact validation and account/sign-up journeys read-only; checkout-led adult signup exists, but no 14-day no-card trial or active discount redemption exists. No account, enquiry or payment was submitted.
+- [x] Reviewed privacy, safeguarding, cookies and conversion paths; confirmed contradictory translation disclosures, an unsupported 24-hour reply promise, mobile cookie-panel obstruction and disabled first-party funnel events.
+- [x] Delivered a prioritised report and ready-to-paste Kindnesss implementation prompt for a no-card trial on all standard plans, 10% immediate/50% first-annual-year offers and direct demo/contact/privacy links. Both offer questions are answered; implementation remains in the Kindnesss project.
+- [ ] Kindnesss implementation remains in that project; no external action, campaign or Liftor sending change is authorised by this review.
+
 ## Reply colours, enquiry reconciliation and 9 December timing — 6 Dec 2026
 - [x] Made Needs reply, Draft waiting, Replied and Closed clearly coloured in both reply boxes; verified signed-in desktop/mobile, seven red Needs reply labels, no overflow or runtime errors; seven focused status tests pass.
 - [x] Reconciled Kindnesss's eight source-open enquiries against one retained Liftor enquiry: six total signed deliveries are recorded, five were intentionally cleared tests and one remains; two source-open enquiries have never reached Liftor. No test data restored.
