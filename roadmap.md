@@ -1,5 +1,9 @@
 # Roadmap
 
+## Kindnesss no-card trial implementation handoff — 7 Dec 2026
+- [x] Prepared a focused implementation prompt for a 14-day no-card trial, login reminders, WELCOME10 and proposed day 3/6/9/12 marketing reminders.
+- [ ] Implement and verify in the Kindnesss project: this chat has read-only cross-project access; promotional reminder sending needs a suitable marketing service and consent checks.
+
 ## Kindnesss conversion, privacy and trial review — 6 Dec 2026
 - [x] Inspected the public Kindnesss website, navigation, page content and links without changing it: 37 pages loaded, 67 internal links returned HTTP 200, no page runtime errors.
 - [x] Tested the demo, contact validation and account/sign-up journeys read-only; checkout-led adult signup exists, but no 14-day no-card trial or active discount redemption exists. No account, enquiry or payment was submitted.
