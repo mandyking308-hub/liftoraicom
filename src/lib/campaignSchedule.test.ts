@@ -37,3 +37,16 @@ describe("mailbox sending limit", () => {
   it("180 mailboxes can send at most 4,500 emails a day", () => expect(dailyEmailCapacity(180)).toBe(4500));
   it("with a 4-email sequence, 180 mailboxes take 1,125 new people a day", () => expect(newPeoplePerDay(180, 4)).toBe(1125));
 });
+
+describe("pause with a restart date", () => {
+  const start = new Date("2026-11-24T10:00:00Z");
+  const adj = { pausedFrom: new Date("2026-12-11T10:00:00Z"), resumeAt: new Date("2027-01-12T10:00:00Z"), nextRoundAt: new Date("2027-03-29T10:00:00Z") };
+  it("moves unsent emails of the current round to after the restart", () => {
+    const r1 = scheduleBetween(start, start, new Date("2027-02-28Z"), adj).filter((e) => e.round === 1).map((e) => e.at.toISOString().slice(0, 10));
+    expect(r1).toEqual(["2026-11-24", "2026-12-01", "2026-12-08", "2027-01-16"]);
+  });
+  it("starts the next quarterly round on the stored date", () => {
+    const r2 = scheduleBetween(start, start, new Date("2027-04-30Z"), adj).find((e) => e.round === 2)!;
+    expect(r2.at.toISOString().slice(0, 10)).toBe("2027-03-29");
+  });
+});

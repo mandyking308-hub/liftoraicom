@@ -33,7 +33,7 @@ const STALE_MS = 2 * 60 * 60 * 1000;
 
 type Camp = {
   key: string; businessId: string; campaignId: string | null; name: string; kind: "live" | "draft";
-  status: string; resume?: Date | null; people: number | null; sent: number | null; replies: number | null; bounces: number | null;
+  status: string; resume?: Date | null; adj?: import("@/lib/campaignSchedule").ScheduleAdjust; people: number | null; sent: number | null; replies: number | null; bounces: number | null;
   start: Date | null; next: Date | null; nextLabel: string; aiRefresh?: boolean; draft?: Row;
 };
 
@@ -63,7 +63,7 @@ async function invokeLaunch(body: Record<string, unknown>) {
 }
 
 export default function EmailOutreach() {
-  const [d, setD] = useState<{ biz: Row[]; plans: Row[]; snaps: Row[]; drafts: Row[]; boxes: Row[]; replies: Row[]; books: Row[]; usage: Row[]; rel: Record<string, number>; resumeOn?: Record<string, string> } | null>(null);
+  const [d, setD] = useState<{ biz: Row[]; plans: Row[]; snaps: Row[]; drafts: Row[]; boxes: Row[]; replies: Row[]; books: Row[]; usage: Row[]; rel: Record<string, number>; resumeOn?: Record<string, string>; pausedAt?: Record<string, string> } | null>(null);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [detail, setDetail] = useState<Camp | null>(null);
   const [creating, setCreating] = useState(false);
@@ -129,7 +129,7 @@ export default function EmailOutreach() {
       supabase.from("smartlead_activity_events").select("id, business_id, provider_campaign_id, provider_lead_id, liftor_contact_id, details, occurred_at").in("business_id", ids).eq("event_type", "email_reply").order("occurred_at", { ascending: false }).limit(10),
       supabase.from("portfolio_send_bookings").select("business_id, campaign_label, sequence_step, recipients_planned").in("business_id", ids).eq("sequence_step", 1),
       supabase.from("portfolio_send_bookings").select("business_id, campaign_label, mailbox_id, starts_at, ends_at, emails_planned").gte("ends_at", new Date().toISOString()).lte("starts_at", new Date(Date.now() + 120 * 86400000).toISOString()).limit(10000),
-      (supabase as any).from("smartlead_holiday_guard").select("provider_campaign_id, scheduled_resume_on"),
+      (supabase as any).from("smartlead_holiday_guard").select("provider_campaign_id, scheduled_resume_on, paused_at"),
       ...ids.map((id) => supabase.from("business_contact_relationships").select("id", { count: "exact", head: true }).eq("business_id", id)),
     ]);
     // Attach the lead's email address to each reply so the list names real people.
@@ -173,6 +173,7 @@ export default function EmailOutreach() {
       books: (books.data ?? []).filter((b) => isEmailOutreachCampaignVisible(b.business_id, b.campaign_label)),
       usage: (usage.data ?? []).filter((b) => isEmailOutreachCampaignVisible(b.business_id, b.campaign_label)),
       resumeOn: Object.fromEntries(((guards as any).data ?? []).filter((g: any) => g.scheduled_resume_on).map((g: any) => [String(g.provider_campaign_id), g.scheduled_resume_on])),
+      pausedAt: Object.fromEntries(((guards as any).data ?? []).filter((g: any) => g.paused_at).map((g: any) => [String(g.provider_campaign_id), g.paused_at])),
       rel: Object.fromEntries(ids.map((id, i) => [id, (counts[i] as any).count ?? 0])),
     });
   }, []);
@@ -185,16 +186,18 @@ export default function EmailOutreach() {
       const s = d.snaps.find((x) => x.provider_campaign_id === p.source_campaign_id);
       const fresh = !!s?.last_success_at && Date.now() - new Date(s.last_success_at).getTime() < STALE_MS;
       const start = new Date(p.first_sent_at);
-      const nx = nextEmail(start, now);
       const paused = String(s?.campaign_status ?? "").toUpperCase() === "PAUSED";
       const resumeOn = d.resumeOn?.[String(p.source_campaign_id)];
-      const resume = resumeOn ? new Date(`${resumeOn}T10:00:00`) : null;
+      const resume = resumeOn ? new Date(`${resumeOn}T10:00:00Z`) : null;
+      const pa = d.pausedAt?.[String(p.source_campaign_id)];
+      const adj = { pausedFrom: paused && pa ? new Date(pa) : null, resumeAt: paused ? resume : null, nextRoundAt: p.next_round_at ? new Date(p.next_round_at) : null };
+      const nx = nextEmail(start, now, adj);
       return {
         key: p.id, businessId: p.business_id, campaignId: String(p.source_campaign_id), name: p.campaign_name, kind: "live",
         status: paused ? (resume ? `Paused · restarts ${day(resume)}` : "Paused") : start > now ? "Scheduled" : "Running",
         resume,
         people: s?.total_leads || d.books.filter((b) => b.business_id === p.business_id && String(b.campaign_label ?? "").includes(p.source_campaign_id)).reduce((a, b) => a + (b.recipients_planned ?? 0), 0) || null, sent: fresh ? s.sent_count : null, replies: fresh ? s.reply_count : null, bounces: fresh ? s.bounce_count : null,
-        start, next: paused ? resume : nx.at, nextLabel: paused ? (resume ? "Sending restarts" : "Paused — no restart date set") : `Round ${nx.round}, email ${nx.step}`,
+        start, adj, next: paused && !resume ? null : nx.at, nextLabel: paused && !resume ? "Paused — no restart date set" : `Round ${nx.round}, email ${nx.step}`,
       };
     });
     const draftCamps: Camp[] = d.drafts.map((r) => {
@@ -440,7 +443,7 @@ function CalendarView({ camps, names }: { camps: Camp[]; names: Record<string, s
           </div>
           {rows.length === 0 && <p className="py-4 text-sm text-muted-foreground">No campaigns scheduled.</p>}
           {rows.map((c) => {
-            const emails = scheduleBetween(c.start!, from, to);
+            const emails = scheduleBetween(c.start!, from, to, c.adj);
             const rounds = [...new Set(emails.map((e) => e.round))];
             return (
               <div key={c.key} className="flex items-center border-b border-border/50 py-3">
@@ -470,7 +473,7 @@ function CalendarView({ camps, names }: { camps: Camp[]; names: Record<string, s
 }
 
 function DetailSheet({ c, onClose, onApprove, onLaunch, launching, onAddPeople }: { c: Camp | null; onClose: () => void; onApprove: (c: Camp) => void; onLaunch: (c: Camp) => void; launching: boolean; onAddPeople: (c: Camp) => void }) {
-  const upcoming = c?.start ? scheduleBetween(c.start, new Date(Date.now() - 30 * 86400000), new Date(Date.now() + 200 * 86400000)) : [];
+  const upcoming = c?.start ? scheduleBetween(c.start, new Date(Date.now() - 30 * 86400000), new Date(Date.now() + 200 * 86400000), c.adj) : [];
   const emails: Row[] = c?.draft?.email_sequence ?? [];
   return (
     <Sheet open={!!c} onOpenChange={(v) => !v && onClose()}>
@@ -671,9 +674,10 @@ function MailboxUsePanel({ usage, biz, total, camps }: { usage: any[]; biz: any[
   const cell = (id: string, w: Date) => {
     const e = new Date(w.getTime() + 7 * 86400000);
     const booked = new Set(usage.filter((u) => u.business_id === id && new Date(u.starts_at) < e && new Date(u.ends_at) > w).map((u) => u.mailbox_id)).size;
-    if (booked) return booked;
+    const pausedHere = live.some((c) => c.businessId === id && c.adj?.pausedFrom && c.adj?.resumeAt && e > c.adj.pausedFrom && w < c.adj.resumeAt);
+    if (booked && !pausedHere) return booked;
     // Beyond the booked weeks, use the repeating quarterly schedule so the grid runs forever.
-    const sending = live.some((c) => c.businessId === id && scheduleBetween(c.start!, w, new Date(e.getTime() - 1)).length > 0);
+    const sending = live.some((c) => c.businessId === id && scheduleBetween(c.start!, w, new Date(e.getTime() - 1), c.adj).length > 0);
     return sending ? Math.min(total, typical(id)) : 0;
   };
   return (
