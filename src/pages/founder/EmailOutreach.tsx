@@ -33,7 +33,7 @@ const STALE_MS = 2 * 60 * 60 * 1000;
 
 type Camp = {
   key: string; businessId: string; campaignId: string | null; name: string; kind: "live" | "draft";
-  status: string; people: number | null; sent: number | null; replies: number | null; bounces: number | null;
+  status: string; resume?: Date | null; people: number | null; sent: number | null; replies: number | null; bounces: number | null;
   start: Date | null; next: Date | null; nextLabel: string; aiRefresh?: boolean; draft?: Row;
 };
 
@@ -63,7 +63,7 @@ async function invokeLaunch(body: Record<string, unknown>) {
 }
 
 export default function EmailOutreach() {
-  const [d, setD] = useState<{ biz: Row[]; plans: Row[]; snaps: Row[]; drafts: Row[]; boxes: Row[]; replies: Row[]; books: Row[]; usage: Row[]; rel: Record<string, number> } | null>(null);
+  const [d, setD] = useState<{ biz: Row[]; plans: Row[]; snaps: Row[]; drafts: Row[]; boxes: Row[]; replies: Row[]; books: Row[]; usage: Row[]; rel: Record<string, number>; resumeOn?: Record<string, string> } | null>(null);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [detail, setDetail] = useState<Camp | null>(null);
   const [creating, setCreating] = useState(false);
@@ -121,7 +121,7 @@ export default function EmailOutreach() {
   const load = useCallback(async () => {
     const { data: biz } = await supabase.from("businesses").select("id, name").eq("portfolio_status", "active").order("name");
     const ids = (biz ?? []).map((b) => b.id);
-    const [plans, snaps, drafts, boxes, replies, books, usage, ...counts] = await Promise.all([
+    const [plans, snaps, drafts, boxes, replies, books, usage, guards, ...counts] = await Promise.all([
       supabase.from("campaign_recurrence_plans").select("*").eq("active", true).in("business_id", ids),
       supabase.from("smartlead_campaign_snapshots").select("*").in("business_id", ids),
       supabase.from("outreach_campaign_drafts").select("*").in("business_id", ids).eq("lead_criteria->>created_from", "email_outreach_dashboard").order("created_at", { ascending: false }),
@@ -129,6 +129,7 @@ export default function EmailOutreach() {
       supabase.from("smartlead_activity_events").select("id, business_id, provider_campaign_id, provider_lead_id, liftor_contact_id, details, occurred_at").in("business_id", ids).eq("event_type", "email_reply").order("occurred_at", { ascending: false }).limit(10),
       supabase.from("portfolio_send_bookings").select("business_id, campaign_label, sequence_step, recipients_planned").in("business_id", ids).eq("sequence_step", 1),
       supabase.from("portfolio_send_bookings").select("business_id, campaign_label, mailbox_id, starts_at, ends_at, emails_planned").gte("ends_at", new Date().toISOString()).lte("starts_at", new Date(Date.now() + 120 * 86400000).toISOString()).limit(10000),
+      (supabase as any).from("smartlead_holiday_guard").select("provider_campaign_id, scheduled_resume_on"),
       ...ids.map((id) => supabase.from("business_contact_relationships").select("id", { count: "exact", head: true }).eq("business_id", id)),
     ]);
     // Attach the lead's email address to each reply so the list names real people.
@@ -171,6 +172,7 @@ export default function EmailOutreach() {
       }).sort((a: any, b: any) => byStatusPriority(a.status, b.status)),
       books: (books.data ?? []).filter((b) => isEmailOutreachCampaignVisible(b.business_id, b.campaign_label)),
       usage: (usage.data ?? []).filter((b) => isEmailOutreachCampaignVisible(b.business_id, b.campaign_label)),
+      resumeOn: Object.fromEntries(((guards as any).data ?? []).filter((g: any) => g.scheduled_resume_on).map((g: any) => [String(g.provider_campaign_id), g.scheduled_resume_on])),
       rel: Object.fromEntries(ids.map((id, i) => [id, (counts[i] as any).count ?? 0])),
     });
   }, []);
@@ -184,11 +186,15 @@ export default function EmailOutreach() {
       const fresh = !!s?.last_success_at && Date.now() - new Date(s.last_success_at).getTime() < STALE_MS;
       const start = new Date(p.first_sent_at);
       const nx = nextEmail(start, now);
+      const paused = String(s?.campaign_status ?? "").toUpperCase() === "PAUSED";
+      const resumeOn = d.resumeOn?.[String(p.source_campaign_id)];
+      const resume = resumeOn ? new Date(`${resumeOn}T10:00:00`) : null;
       return {
         key: p.id, businessId: p.business_id, campaignId: String(p.source_campaign_id), name: p.campaign_name, kind: "live",
-        status: start > now ? "Scheduled" : "Running",
+        status: paused ? (resume ? `Paused · restarts ${day(resume)}` : "Paused") : start > now ? "Scheduled" : "Running",
+        resume,
         people: s?.total_leads || d.books.filter((b) => b.business_id === p.business_id && String(b.campaign_label ?? "").includes(p.source_campaign_id)).reduce((a, b) => a + (b.recipients_planned ?? 0), 0) || null, sent: fresh ? s.sent_count : null, replies: fresh ? s.reply_count : null, bounces: fresh ? s.bounce_count : null,
-        start, next: nx.at, nextLabel: `Round ${nx.round}, email ${nx.step}`,
+        start, next: paused ? resume : nx.at, nextLabel: paused ? (resume ? "Sending restarts" : "Paused — no restart date set") : `Round ${nx.round}, email ${nx.step}`,
       };
     });
     const draftCamps: Camp[] = d.drafts.map((r) => {
@@ -205,7 +211,8 @@ export default function EmailOutreach() {
 
   const healthy = (d?.boxes ?? []).filter((m) => OK.includes(String(m.smtp_status).toLowerCase()) && OK.includes(String(m.imap_status).toLowerCase()) && !m.quarantined_reason).length;
   const sum = (k: "people" | "sent" | "replies") => camps.reduce((a, c) => a + (c[k] ?? 0), 0);
-  const running = camps.filter((c) => c.kind === "live").length;
+  const running = camps.filter((c) => c.kind === "live" && !c.status.startsWith("Paused")).length;
+  const restarts = camps.filter((c) => c.resume).sort((a, b) => a.resume!.getTime() - b.resume!.getTime());
 
   // Problems worth the founder's attention — shown only when something is wrong.
   const warnings = useMemo(() => {
@@ -217,7 +224,7 @@ export default function EmailOutreach() {
       if (!s?.last_success_at) { out.push(`${label}: no figures from Smartlead yet — press Sync now on the campaign.`); continue; }
       if (Date.now() - new Date(s.last_success_at).getTime() > 2 * 60 * 60 * 1000) out.push(`${label}: figures are over 2 hours old.`);
       if (s.last_error) out.push(`${label}: the last update failed.`);
-      if (String(s.campaign_status ?? "").toUpperCase() === "PAUSED") out.push(`${label}: this campaign is paused in Smartlead.`);
+      if (String(s.campaign_status ?? "").toUpperCase() === "PAUSED") { const ro = d.resumeOn?.[String(p.source_campaign_id)]; if (!ro) out.push(`${label}: this campaign is paused in Smartlead and has no restart date.`); }
       const sent = Number(s.sent_count ?? 0), b = Number(s.bounce_count ?? 0);
       if (sent > 0 && b / sent > 0.05) out.push(`${label}: ${Math.round((b / sent) * 100)}% of emails bounced.`);
     }
@@ -255,6 +262,15 @@ export default function EmailOutreach() {
           <Stat tone="green" icon={MessageSquare} label="Replies" value={n(d ? sum("replies") : null)} />
           <Stat tone="amber" icon={Server} label="Healthy mailboxes" value={d ? `${healthy} / ${d.boxes.length}` : "—"} />
         </div>
+
+        {restarts.length > 0 && (
+          <Card className="tone-blue border-[hsl(var(--tone)/0.4)] bg-[hsl(var(--tone)/0.06)]">
+            <CardContent className="space-y-1 p-4">
+              <div className="text-sm font-semibold text-[hsl(var(--tone))]">Paused for the school holidays</div>
+              {restarts.map((c) => <div key={c.key} className="text-sm">{c.name}: sending restarts <strong>{c.resume!.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</strong> at 10:00 UK time.</div>)}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Problems — only shown when something needs attention */}
         {warnings.length > 0 && (
