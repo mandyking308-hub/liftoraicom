@@ -17,3 +17,19 @@ export function isSendingHoliday(day: string): { holiday: boolean; reason: strin
   if (UK_BANK_HOLIDAYS.has(day)) return { holiday: true, reason: "bank_holiday" };
   return { holiday: false, reason: null };
 }
+
+export function shouldAttemptCampaignResume({
+  day,
+  providerStatus,
+  pausedByGuard,
+  scheduledResumeOn,
+}: {
+  day: string;
+  providerStatus: string;
+  pausedByGuard: boolean;
+  scheduledResumeOn: string | null;
+}): boolean {
+  if (providerStatus !== "PAUSED" || isSendingHoliday(day).holiday) return false;
+  if (scheduledResumeOn) return day >= scheduledResumeOn;
+  return pausedByGuard;
+}

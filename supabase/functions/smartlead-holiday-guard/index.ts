@@ -5,7 +5,7 @@
 // Never adds/removes leads, never changes sequence, schedule or senders.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { isSendingHoliday, ukDate } from "../_shared/ukSendingHolidays.ts";
+import { isSendingHoliday, shouldAttemptCampaignResume, ukDate } from "../_shared/ukSendingHolidays.ts";
 
 const CID = "4664652";
 const BASE = "https://server.smartlead.ai/api/v1";
@@ -59,23 +59,32 @@ Deno.serve(async (req) => {
 
   const today = ukDate(new Date());
   const h = isSendingHoliday(today);
+  const scheduledResumeOn = g.scheduled_resume_on ? String(g.scheduled_resume_on).slice(0, 10) : null;
   const camp = await sl(key, `/campaigns/${CID}`);
   const status = String(camp.data?.status ?? "");
+  const resume = shouldAttemptCampaignResume({
+    day: today,
+    providerStatus: status,
+    pausedByGuard: Boolean(g.paused_by_guard),
+    scheduledResumeOn,
+  });
   let action = "none", result: any = null;
   if (!camp.ok) action = "status_read_failed";
   else if (h.holiday && status === "ACTIVE") {
     const r = await sl(key, `/campaigns/${CID}/status`, { method: "POST", body: JSON.stringify({ status: "PAUSED" }) });
     action = r.ok ? "paused" : "pause_failed"; result = r.status;
     if (r.ok) await db.from("smartlead_holiday_guard").update({ paused_by_guard: true, paused_at: new Date().toISOString() }).eq("provider_campaign_id", CID);
-  } else if (!h.holiday && g.paused_by_guard && status === "PAUSED") {
+  } else if (resume) {
     const r = await sl(key, `/campaigns/${CID}/status`, { method: "POST", body: JSON.stringify({ status: "START" }) });
     action = r.ok ? "resumed" : "resume_failed"; result = r.status;
-    if (r.ok) await db.from("smartlead_holiday_guard").update({ paused_by_guard: false, resumed_at: new Date().toISOString() }).eq("provider_campaign_id", CID);
-  } else if (!h.holiday && g.paused_by_guard && status !== "PAUSED") {
+    if (r.ok) await db.from("smartlead_holiday_guard").update({ paused_by_guard: false, scheduled_resume_on: null, resumed_at: new Date().toISOString() }).eq("provider_campaign_id", CID);
+  } else if (!h.holiday && status !== "PAUSED" && (g.paused_by_guard || scheduledResumeOn)) {
     action = "cleared_flag_status_changed_elsewhere";
-    await db.from("smartlead_holiday_guard").update({ paused_by_guard: false }).eq("provider_campaign_id", CID);
+    await db.from("smartlead_holiday_guard").update({ paused_by_guard: false, scheduled_resume_on: null }).eq("provider_campaign_id", CID);
+  } else if (status === "PAUSED" && scheduledResumeOn && today < scheduledResumeOn) {
+    action = "scheduled_resume_pending";
   }
-  const last = { day: today, holiday: h.holiday, reason: h.reason, provider_status: status, action, provider_http: result };
+  const last = { day: today, holiday: h.holiday, reason: h.reason, provider_status: status, action, provider_http: result, scheduled_resume_on: scheduledResumeOn };
   await db.from("smartlead_holiday_guard").update({ last_checked_at: new Date().toISOString(), last_result: last }).eq("provider_campaign_id", CID);
   return json({ ok: !action.endsWith("failed"), ...last }, action.endsWith("failed") ? 502 : 200);
 });

@@ -491,6 +491,13 @@
       "when": 1796400580057,
       "tag": "0069_sales_discount_ladder",
       "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1796982708688,
+      "tag": "0070_schedule_kindnesss_january_restart",
+      "breakpoints": true
     }
   ]
 }

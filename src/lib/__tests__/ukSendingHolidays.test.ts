@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isSendingHoliday, ukDate } from "../../../supabase/functions/_shared/ukSendingHolidays";
+import { isSendingHoliday, shouldAttemptCampaignResume, ukDate } from "../../../supabase/functions/_shared/ukSendingHolidays";
 
 describe("sending holidays", () => {
   it("pauses from 21 December", () => expect(isSendingHoliday("2026-12-21").holiday).toBe(true));
@@ -14,4 +14,28 @@ describe("sending holidays", () => {
     for (const d of ["2027-05-03", "2027-05-31", "2027-08-30"]) expect(isSendingHoliday(d).holiday).toBe(true);
   });
   it("uses UK dates", () => expect(ukDate(new Date("2026-12-20T23:30:00Z"))).toBe("2026-12-20"));
+});
+
+describe("scheduled campaign resume", () => {
+  const scheduledResumeOn = "2027-01-12";
+
+  it("keeps a manually paused campaign stopped before 12 January 2027", () => {
+    expect(shouldAttemptCampaignResume({ day: "2027-01-11", providerStatus: "PAUSED", pausedByGuard: false, scheduledResumeOn })).toBe(false);
+  });
+
+  it("resumes the paused campaign on 12 January 2027", () => {
+    expect(shouldAttemptCampaignResume({ day: "2027-01-12", providerStatus: "PAUSED", pausedByGuard: false, scheduledResumeOn })).toBe(true);
+  });
+
+  it("does not resume an active campaign again", () => {
+    expect(shouldAttemptCampaignResume({ day: "2027-01-12", providerStatus: "ACTIVE", pausedByGuard: false, scheduledResumeOn })).toBe(false);
+  });
+
+  it("waits for a non-holiday when the scheduled date is blocked", () => {
+    expect(shouldAttemptCampaignResume({ day: "2027-01-01", providerStatus: "PAUSED", pausedByGuard: false, scheduledResumeOn: "2027-01-01" })).toBe(false);
+  });
+
+  it("lets a future founder restart date override the guard's automatic resume", () => {
+    expect(shouldAttemptCampaignResume({ day: "2027-01-05", providerStatus: "PAUSED", pausedByGuard: true, scheduledResumeOn })).toBe(false);
+  });
 });

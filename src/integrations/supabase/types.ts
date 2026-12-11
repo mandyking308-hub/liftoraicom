@@ -58181,6 +58181,7 @@ export type Database = {
           paused_by_guard: boolean
           provider_campaign_id: string
           resumed_at: string | null
+          scheduled_resume_on: string | null
           token: string
         }
         ComputedFields: never
@@ -58192,6 +58193,7 @@ export type Database = {
           paused_by_guard?: boolean
           provider_campaign_id: string
           resumed_at?: string | null
+          scheduled_resume_on?: string | null
           token?: string
         }
         Update: {
@@ -58202,6 +58204,7 @@ export type Database = {
           paused_by_guard?: boolean
           provider_campaign_id?: string
           resumed_at?: string | null
+          scheduled_resume_on?: string | null
           token?: string
         }
         Relationships: []
